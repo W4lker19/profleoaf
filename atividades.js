@@ -28,7 +28,7 @@ window.ATIVIDADES = /*ATIVIDADES-INICIO*/[
     "icone": "seguranca",
     "titulo": "Segurança digital",
     "descricao": "Identifica os sinais de alerta em mensagens falsas e verifica a proteção do teu computador.",
-    "estado": "oculta",
+    "estado": "visivel",
     "disponivelEm": null
   },
   {
