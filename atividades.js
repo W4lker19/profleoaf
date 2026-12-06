@@ -22,6 +22,16 @@ window.ATIVIDADES = /*ATIVIDADES-INICIO*/[
     "disponivelEm": "2026-12-09T12:00:00.000Z"
   },
   {
+    "ficheiro": "labirintos.html",
+    "disciplina": "CEA-STEAM · 5.º ano",
+    "tema": "Scratch",
+    "icone": "robo",
+    "titulo": "Labirintos para o Scratch",
+    "descricao": "Descarrega um labirinto e põe-no no palco do Scratch para programar o robô até à meta.",
+    "estado": "visivel",
+    "disponivelEm": null
+  },
+  {
     "ficheiro": "missao-seguranca.html",
     "disciplina": "TIC · 7.º ano",
     "tema": "Segurança",

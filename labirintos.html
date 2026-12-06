@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<script>document.write('<script src="/atividades.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Labirintos para o Scratch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Lexend:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #eef3f8; --paper: #ffffff; --line: #c9d8e8; --ink: #1d2b3a; --muted: #5a6b7d;
+  --accent: #e8692c; --ok: #1f8a4c; --btn: #2a5d8f; --btn-ink: #ffffff; --chip: #dde8f4;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Lexend", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #111a24; --paper: #18232f; --line: #2c3c4d; --ink: #e6edf4; --muted: #9aabbd;
+    --accent: #f07a3e; --ok: #5fd08f; --btn: #5b9bd5; --btn-ink: #0d1620; --chip: #243445; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px;
+  padding: 20px max(16px, env(safe-area-inset-right, 0px)) 32px max(16px, env(safe-area-inset-left, 0px)); }
+.wrap { max-width: 1040px; margin: 0 auto; display: grid; gap: 18px; }
+a.voltar { color: var(--btn); text-decoration: none; font-weight: 500; }
+h1 { font-family: var(--display); font-weight: 600; font-size: clamp(1.7rem, 4vw, 2.4rem); margin: 4px 0 0; line-height: 1.1; }
+.sub { margin: 6px 0 0; color: var(--muted); }
+.passos { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; }
+.passos h2 { font-family: var(--display); font-weight: 600; font-size: 1.25rem; margin: 0 0 8px; }
+.passos ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.passos b { color: var(--accent); }
+.dica { margin: 10px 0 0; color: var(--muted); font-size: .95rem; }
+.grelha { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.lab { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 8px; }
+.lab img { width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); background: #fff; display: block; }
+.lab .linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lab h3 { font-family: var(--display); font-weight: 600; font-size: 1.1rem; margin: 0; }
+.lab a.btn { background: var(--btn); color: var(--btn-ink); text-decoration: none; font-weight: 600; border-radius: 10px; padding: 9px 14px; font-size: .95rem; }
+.lab a.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div>
+    <a class="voltar" href="/">← Voltar às atividades</a>
+    <h1>Labirintos para o Scratch</h1>
+    <p class="sub">CEA-STEAM · 5.º ano · Escolhe um labirinto, descarrega-o e põe-no no palco do Scratch.</p>
+  </div>
+
+  <section class="passos" aria-labelledby="como">
+    <h2 id="como">Como pôr o labirinto no Scratch</h2>
+    <ol>
+      <li>Clica em <b>Descarregar</b> no labirinto que o professor te disse (ou no que quiseres).</li>
+      <li>No Scratch, clica no <b>Palco</b>, no canto inferior direito.</li>
+      <li>Passa o rato pelo botão roxo de cenário e escolhe <b>Carregar Cenário</b> (a seta para cima).</li>
+      <li>Escolhe o ficheiro do labirinto, na pasta <b>Transferências</b>.</li>
+    </ol>
+    <p class="dica">O robô começa na zona cinzenta (x: -200, y: -140) e tem de chegar à meta verde sem tocar nas paredes pretas. Põe o robô com tamanho 30. No bloco «estás a tocar na cor», usa o conta-gotas numa parede preta ou na parte verde da meta (não nas letras).</p>
+  </section>
+
+  <section class="grelha" id="grelha" aria-label="Labirintos"></section>
+</main>
+<script>
+(function () {
+  var g = document.getElementById('grelha'), html = '';
+  for (var i = 1; i <= 8; i++) {
+    var f = 'labirintos/Labirinto_' + i + '.png';
+    html += '<article class="lab"><img src="' + f + '" width="480" height="360" alt="Labirinto ' + i + ': paredes pretas, partida em baixo à esquerda e meta verde em cima à direita">' +
+      '<div class="linha"><h3>Labirinto ' + i + '</h3><a class="btn" href="' + f + '" download="Labirinto_' + i + '.png">Descarregar</a></div></article>';
+  }
+  g.innerHTML = html;
+})();
+</script>
+</body>
+</html>
