@@ -18,8 +18,8 @@ window.ATIVIDADES = /*ATIVIDADES-INICIO*/[
     "icone": "formulario",
     "titulo": "Autoavaliação do período",
     "descricao": "Avalia o teu trabalho no período e propõe o teu nível. O professor dá-te o código da turma.",
-    "estado": "oculta",
-    "disponivelEm": null
+    "estado": "agendada",
+    "disponivelEm": "2026-12-09T12:00:00.000Z"
   },
   {
     "ficheiro": "missao-seguranca.html",
