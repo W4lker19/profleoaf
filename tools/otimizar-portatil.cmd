@@ -47,7 +47,7 @@ exit /b
 
 # Versão deste script (mostrada no site profleoaf.pt/tools, no arranque e no resumo).
 # Muda a cada alteração publicada: ano.mês.dia-número
-$VersaoScript = '2026.12.07-2'
+$VersaoScript = '2026.12.07-3'
 
 $PedirConfirmacao       = $true   # pergunta antes de começar
 $DiasTransferencias     = 7       # apaga das Transferências o que tiver mais de 7 dias
@@ -155,7 +155,9 @@ $ProgramasManter = @(
   # Segurança e gestão da escola (antivírus, filtros de rede, controlo da sala de aula)
   '*Defender*', 'ESET*', 'Sophos*', 'Kaspersky*', 'Bitdefender*', 'Trend Micro*', 'Panda*', 'Malwarebytes*',
   '*Configuration Manager*', 'Absolute*', 'LanSchool*', 'NetSupport*', 'Veyon*', 'Faronics*', 'Impero*',
-  'FortiClient*', 'Cisco*', 'Zscaler*', 'GlobalProtect*', 'Securly*', 'Lightspeed*'
+  'FortiClient*', 'Cisco*', 'Zscaler*', 'GlobalProtect*', 'Securly*', 'Lightspeed*',
+  # Inventário dos equipamentos (GLPI e semelhantes)
+  'FusionInventory*', 'GLPI*', 'OCS Inventory*', '*Inventory Agent*'
 )
 
 # Aplicações para as aulas (identificadores do winget). Só instala as que faltarem.
@@ -743,10 +745,13 @@ foreach ($a in $ListaRemover) {
     Marcar-Retirada $pk.PackageFamilyName
     try { Remove-AppxPackage -Package $pk.PackageFullName -AllUsers -ErrorAction Stop; $removida = $true }
     catch {
+      $erroTodas = (("$($_.Exception.Message)") -split "`n")[0].Trim()
       # Falha típica logo a seguir a apagar contas ("um utilizador terminou sessão"): o Windows
       # ainda guarda a conta apagada. Remove-se então conta a conta, só nas contas que existem.
       $falhou = $false
       $tentativas = 0
+      $outroEstado = $false
+      $emUso = $false   # alguma conta que existe tem a aplicação num estado que não seja só "descarregada"
       $infos = @($pk.PackageUserInformation)
       if ($infos.Count -eq 0) {
         # Nos pacotes "bundle" a lista de contas pode vir vazia: usa a do pacote principal
@@ -756,12 +761,24 @@ foreach ($a in $ListaRemover) {
         $sidUi = $ui.UserSecurityId.Sid
         if (-not $sidUi) { continue }
         if (-not (Test-Path -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sidUi")) { continue }
-        if ("$($ui.InstallState)" -ne 'Installed') { continue }
+        $estado = "$($ui.InstallState)"
+        if ($estado -ne 'Staged' -and $estado -ne 'NotInstalled') { $emUso = $true }
+        if ($emUso -and $estado -ne 'Installed') { $outroEstado = $true }
+        if ($estado -ne 'Installed') { continue }
         $tentativas++
         try { Remove-AppxPackage -Package $pk.PackageFullName -User $sidUi -ErrorAction Stop } catch { $falhou = $true }
       }
-      if ($falhou -or $tentativas -eq 0) { if ($AppsPorRemover -notcontains $pk.Name) { $AppsPorRemover += $pk.Name } }
-      else { $removida = $true }
+      if ($tentativas -gt 0 -and -not $falhou -and -not $outroEstado) { $removida = $true }
+      elseif ($infos.Count -gt 0 -and -not $emUso) {
+        # Nenhuma conta que existe tem a aplicação: só restam ficheiros descarregados ou de contas
+        # apagadas. Está marcada como retirada, por isso não volta a aparecer nas contas.
+        Write-Host "    $($pk.Name): só restam ficheiros de contas apagadas (ignorado)" -ForegroundColor DarkGray
+      } else {
+        if ($AppsPorRemover -notcontains $pk.Name) { $AppsPorRemover += $pk.Name }
+        # Detalhe para o registo da execução (ajuda a perceber a causa)
+        Write-Host "    ($($pk.Name): $erroTodas)" -ForegroundColor DarkGray
+        $infos | ForEach-Object { Write-Host "      conta $($_.UserSecurityId.Sid): $($_.InstallState)" -ForegroundColor DarkGray }
+      }
     }
   }
   $Provisionadas | Where-Object { $_.DisplayName -like $a } | ForEach-Object {
