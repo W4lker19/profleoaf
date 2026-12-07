@@ -47,7 +47,7 @@ exit /b
 
 # Versão deste script (mostrada no site profleoaf.pt/tools, no arranque e no resumo).
 # Muda a cada alteração publicada: ano.mês.dia-número
-$VersaoScript = '2026.11.25-7'
+$VersaoScript = '2026.12.07-1'
 
 $PedirConfirmacao       = $true   # pergunta antes de começar
 $DiasTransferencias     = 7       # apaga das Transferências o que tiver mais de 7 dias
@@ -1175,24 +1175,92 @@ function Versao-Pasta($pasta) { try { return [version](($pasta.Name -split '_')[
 
 $Winget = $null
 $catalogo = $false
-$cw = Get-Command winget.exe -ErrorAction SilentlyContinue
-if ($cw) { $Winget = $cw.Source }
-else {
-  # Conta de administrador sem o atalho do winget: usa a versão mais recente instalada no sistema
+
+# O winget arranca? (devolve $false se faltar ou se der erro ao abrir)
+function Winget-Funciona([string]$exe) {
+  if (-not $exe) { return $false }
+  try { & $exe --version 2>&1 | Out-Null } catch { return $false }
+  return ($LASTEXITCODE -eq 0)
+}
+
+# Procura um winget que funcione: no PATH e nas pastas do pacote "Instalador de Aplicações".
+# Devolve o primeiro que arranca, ou $null.
+function Encontrar-Winget {
   $pastaApps = Join-Path $env:ProgramFiles 'WindowsApps'
-  $ai = Get-ChildItem -LiteralPath $pastaApps -Filter 'Microsoft.DesktopAppInstaller_*_x64__8wekyb3d8bbwe' -Directory -ErrorAction SilentlyContinue |
-        Sort-Object { Versao-Pasta $_ } -Descending | Select-Object -First 1
-  if ($ai -and (Test-Path -LiteralPath (Join-Path $ai.FullName 'winget.exe'))) {
-    $Winget = Join-Path $ai.FullName 'winget.exe'
-    $vc = Get-ChildItem -LiteralPath $pastaApps -Filter 'Microsoft.VCLibs.140.00.UWPDesktop_*_x64__8wekyb3d8bbwe' -Directory -ErrorAction SilentlyContinue |
-          Sort-Object { Versao-Pasta $_ } -Descending | Select-Object -First 1
-    if ($vc) { $env:PATH = "$($vc.FullName);$env:PATH" }
+  # Fora da conta onde está registado, o winget precisa das bibliotecas no PATH
+  foreach ($dep in 'Microsoft.VCLibs.140.00.UWPDesktop', 'Microsoft.WindowsAppRuntime.*') {
+    $d = Get-ChildItem -LiteralPath $pastaApps -Filter "$($dep)_*_x64__8wekyb3d8bbwe" -Directory -ErrorAction SilentlyContinue |
+         Sort-Object { Versao-Pasta $_ } -Descending | Select-Object -First 1
+    if ($d -and ($env:PATH -notlike "*$($d.FullName)*")) { $env:PATH = "$($d.FullName);$env:PATH" }
+  }
+  $candidatos = @()
+  $cw = Get-Command winget.exe -ErrorAction SilentlyContinue
+  if ($cw) { $candidatos += $cw.Source }
+  Get-AppxPackage -AllUsers -Name 'Microsoft.DesktopAppInstaller' -ErrorAction SilentlyContinue |
+    Where-Object { $_.InstallLocation } | Sort-Object { [version]$_.Version } -Descending |
+    ForEach-Object { $candidatos += (Join-Path $_.InstallLocation 'winget.exe') }
+  Get-ChildItem -LiteralPath $pastaApps -Filter 'Microsoft.DesktopAppInstaller_*_x64__8wekyb3d8bbwe' -Directory -ErrorAction SilentlyContinue |
+    Sort-Object { Versao-Pasta $_ } -Descending | ForEach-Object { $candidatos += (Join-Path $_.FullName 'winget.exe') }
+  foreach ($exe in ($candidatos | Select-Object -Unique)) {
+    if ((Test-Path -LiteralPath $exe) -and (Winget-Funciona $exe)) { return $exe }
+  }
+  return $null
+}
+
+# Descarrega e instala a versão mais recente do winget (Instalador de Aplicações) e das
+# bibliotecas de que precisa, a partir da página oficial da Microsoft no GitHub
+function Instalar-Winget {
+  $pasta = Join-Path $env:ProgramData 'OtimizarPortatil\winget'
+  $arq = 'x64'
+  if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { $arq = 'arm64' }
+  elseif ($env:PROCESSOR_ARCHITECTURE -eq 'x86' -and -not $env:PROCESSOR_ARCHITEW6432) { $arq = 'x86' }
+  $base   = 'https://github.com/microsoft/winget-cli/releases/latest/download/'
+  $bundle = Join-Path $pasta 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle'
+  $zip    = Join-Path $pasta 'DesktopAppInstaller_Dependencies.zip'
+  $pDep   = Join-Path $pasta 'dep'
+  $ppAnt = $ProgressPreference
+  $ProgressPreference = 'SilentlyContinue'   # sem a barra de progresso a descarga é muito mais rápida
+  try {
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    New-Item -ItemType Directory -Path $pasta -Force | Out-Null
+    Write-Host '    A descarregar o Instalador de Aplicações (cerca de 300 MB, pode demorar uns minutos)...'
+    Invoke-WebRequest -Uri ($base + 'DesktopAppInstaller_Dependencies.zip') -OutFile $zip -UseBasicParsing -ErrorAction Stop
+    Invoke-WebRequest -Uri ($base + 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe.msixbundle') -OutFile $bundle -UseBasicParsing -ErrorAction Stop
+    Expand-Archive -LiteralPath $zip -DestinationPath $pDep -Force
+    $deps = @(Get-ChildItem -LiteralPath (Join-Path $pDep $arq) -Filter '*.appx' -File -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName })
+    Write-Host '    A instalar o Instalador de Aplicações...'
+    # Bibliotecas: se já houver uma versão igual ou mais recente, o erro é ignorado
+    foreach ($d in $deps) { try { Add-AppxPackage -Path $d -ErrorAction Stop } catch {} }
+    # Para todas as contas (incluindo contas novas) e para a conta atual
+    try {
+      if ($deps.Count -gt 0) { Add-AppxProvisionedPackage -Online -PackagePath $bundle -DependencyPackagePath $deps -SkipLicense -ErrorAction Stop | Out-Null }
+      else                   { Add-AppxProvisionedPackage -Online -PackagePath $bundle -SkipLicense -ErrorAction Stop | Out-Null }
+    } catch {}
+    if ($deps.Count -gt 0) { Add-AppxPackage -Path $bundle -DependencyPath $deps -ForceApplicationShutdown -ErrorAction Stop }
+    else                   { Add-AppxPackage -Path $bundle -ForceApplicationShutdown -ErrorAction Stop }
+    return $true
+  } catch {
+    Aviso "Não foi possível instalar o Instalador de Aplicações: $($_.Exception.Message)"
+    return $false
+  } finally {
+    $ProgressPreference = $ppAnt
+    Remove-Item -LiteralPath $pasta -Recurse -Force -ErrorAction SilentlyContinue
   }
 }
 
+$Winget = Encontrar-Winget
 if (-not $Winget) {
-  Aviso 'O winget (Instalador de Aplicações) não está disponível neste portátil.'
-  Aviso 'Atualize o "Instalador de Aplicações" na Microsoft Store e volte a correr o script.'
+  Write-Host '    O winget não está instalado ou não arranca neste portátil: a instalar a versão mais recente...'
+  [void](Instalar-Winget)
+  # Procura outra vez mesmo que a instalação tenha dado erro: as bibliotecas podem ter
+  # ficado instaladas e isso pode bastar para o winget que já existia voltar a funcionar
+  $Winget = Encontrar-Winget
+  if ($Winget) { Ok 'Instalador de Aplicações (winget) pronto' }
+}
+
+if (-not $Winget) {
+  Aviso 'O winget (Instalador de Aplicações) não está disponível neste portátil e não foi possível instalá-lo.'
+  Aviso 'Confirme a internet. Se a rede da escola bloquear o github.com, ligue o portátil a outra rede (por exemplo, a do telemóvel) e volte a correr o script.'
   $AppsFalharam = @($AppsInstalar | ForEach-Object { $_[1] })
 } else {
   # Verifica se o catálogo do winget está disponível. Numa conta de administrador onde o
