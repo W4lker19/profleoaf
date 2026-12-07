@@ -47,7 +47,7 @@ exit /b
 
 # Versão deste script (mostrada no site profleoaf.pt/tools, no arranque e no resumo).
 # Muda a cada alteração publicada: ano.mês.dia-número
-$VersaoScript = '2026.12.07-1'
+$VersaoScript = '2026.12.07-2'
 
 $PedirConfirmacao       = $true   # pergunta antes de começar
 $DiasTransferencias     = 7       # apaga das Transferências o que tiver mais de 7 dias
@@ -82,7 +82,7 @@ $PastasJogos = @(
 # Aplicações pré-instaladas a remover (para todas as contas e para contas novas)
 $AppsRemover = @(
   'Microsoft.BingNews', 'Microsoft.BingWeather', 'Microsoft.BingSports', 'Microsoft.BingFinance',
-  'Microsoft.GetHelp', 'Microsoft.Getstarted', 'Microsoft.MicrosoftSolitaireCollection',
+  'Microsoft.Getstarted', 'Microsoft.MicrosoftSolitaireCollection',
   'Microsoft.MicrosoftOfficeHub', 'Microsoft.People', 'Microsoft.SkypeApp',
   'Microsoft.WindowsFeedbackHub', 'Microsoft.WindowsMaps', 'Microsoft.MixedReality.Portal',
   'Microsoft.Microsoft3DViewer', 'Microsoft.3DBuilder', 'Microsoft.Wallet',
@@ -108,11 +108,55 @@ $AppsRemover = @(
   '*Instagram*', '*Facebook*', '*Netflix*', '*Twitter*', '*ROBLOX*', '*Hulu*', '*PrimeVideo*',
   '*king.com*', '*Asphalt*', '*McAfee*', '*Norton*'
 )
-# Mantidas de propósito: Fotografias, Calculadora, Microsoft Store, Gravador de Som, Ferramenta de Recorte,
-# Bloco de Notas, Leitor Multimédia (ZuneMusic), Whiteboard,
-# Assistência Rápida, Dolby (som dos altifalantes) e Obter Ajuda (resolução de problemas).
 # As aplicações removidas ficam marcadas como "retiradas" no Windows, para as atualizações
 # não as voltarem a instalar.
+
+# MANTER SÓ O BÁSICO: além das listas acima, remove TODAS as aplicações e programas que não
+# estejam nas listas abaixo (aplicações da Loja e programas do computador).
+# Para voltar a remover só o que está nas listas acima: $ManterSoBasico = $false
+$ManterSoBasico = $true
+
+# Aplicações da Loja que ficam (nome do pacote; * = qualquer texto)
+$AppsManter = @(
+  # O básico para as aulas
+  'Microsoft.Windows.Photos', 'Microsoft.WindowsCalculator', 'Microsoft.WindowsStore', 'Microsoft.StorePurchaseApp',
+  'Microsoft.WindowsNotepad', 'Microsoft.ScreenSketch',            # Bloco de Notas e Ferramenta de Recorte
+  'Microsoft.WindowsSoundRecorder', 'Microsoft.ZuneMusic',         # Gravador de Som e Leitor Multimédia
+  'Microsoft.Whiteboard', 'MicrosoftCorporationII.QuickAssist', 'Microsoft.GetHelp',
+  'Microsoft.MicrosoftEdge*',
+  # Peças do Windows (instalador de apps, idioma, codecs, segurança, terminal, contas)
+  'Microsoft.DesktopAppInstaller', 'Microsoft.Winget.*', '*LanguageExperiencePack*', 'Microsoft.*Extension*',
+  'Microsoft.SecHealthUI', 'Microsoft.WindowsTerminal', 'Microsoft.PowerShell*', 'Microsoft.CompanyPortal',
+  'Microsoft.AAD.*', 'Microsoft.AccountsControl', 'Microsoft.ApplicationCompatibilityEnhancements',
+  'Microsoft.Windows.*', 'MicrosoftWindows.*', 'Windows.*', 'Microsoft.UI.*', 'Microsoft.VCLibs*', 'Microsoft.NET.*',
+  'Microsoft.Services.*', '*Runtime*', 'NcsiUwpApp', 'Microsoft.Advertising.Xaml', 'Microsoft.Ink.*',
+  # Hardware (som, teclas de função, caneta, ecrã tátil, gráficos)
+  '*Lenovo*', '*Realtek*', '*Dolby*', '*Intel*', '*Synaptics*', '*ELAN*', '*Waves*', '*Conexant*', '*DTS*',
+  '*NVIDIA*', '*AdvancedMicroDevices*', '*Thunderbolt*', '*Hotkey*', '*Wacom*'
+)
+
+# Programas do computador que ficam (nome como aparece em Definições > Aplicações)
+$ProgramasManter = @(
+  # O básico para as aulas
+  'Google Chrome*', 'Microsoft Edge*', 'Scratch*', 'GIMP*',
+  # Bibliotecas e peças do Windows
+  'Microsoft Visual C++*', 'Microsoft .NET*', 'Microsoft Windows Desktop Runtime*', 'Microsoft ASP.NET*',
+  'Microsoft Update Health Tools*', 'Windows Driver Package*', 'Microsoft Intune*', 'Microsoft Policy Platform*',
+  'Update for *', '*(KB*', 'Windows Setup Remediations*', 'Microsoft GameInput*',
+  'Adobe AIR*',                                  # o Scratch 2 precisa dele até ser trocado pelo Scratch 3
+  # Drivers e hardware
+  '*Driver*', '*Firmware*', '*Chipset*', '*Bluetooth*', '*Wi-Fi*', '*Wireless*', '*WLAN*', '*Audio*', '*Touch*',
+  'Intel*', 'Realtek*', 'Synaptics*', 'ELAN*', 'Dolby*', 'Waves*', 'Conexant*', 'AMD*', 'NVIDIA*', 'Qualcomm*',
+  'MediaTek*', 'Goodix*', 'Thunderbolt*', '*Thermal*', '*Camera*', '*Wacom*', 'Fortemedia*', 'Cirrus*',
+  'Lenovo Vantage Service*', '*Hotkey*', 'Lenovo*Pen*', 'Lenovo Power Management*', 'Lenovo System Interface*',
+  'Lenovo Utility*',
+  # Impressoras, scanners e rede da escola
+  '*Print*', '*Scan*', '*eduroam*', 'SecureW2*', '*VPN*',
+  # Segurança e gestão da escola (antivírus, filtros de rede, controlo da sala de aula)
+  '*Defender*', 'ESET*', 'Sophos*', 'Kaspersky*', 'Bitdefender*', 'Trend Micro*', 'Panda*', 'Malwarebytes*',
+  '*Configuration Manager*', 'Absolute*', 'LanSchool*', 'NetSupport*', 'Veyon*', 'Faronics*', 'Impero*',
+  'FortiClient*', 'Cisco*', 'Zscaler*', 'GlobalProtect*', 'Securly*', 'Lightspeed*'
+)
 
 # Aplicações para as aulas (identificadores do winget). Só instala as que faltarem.
 $AppsInstalar = @(
@@ -637,6 +681,7 @@ foreach ($c in $ContasEmUso) { Write-Host "A conta $($c.Nome) tem uma sessão ab
 if ($ContasExcluidas.Count -gt 0) { Write-Host ('Contas excluídas: ' + ($ContasExcluidas -join ', ')) -ForegroundColor Green }
 Write-Host ''
 Write-Host ('Também instala ' + $(if ($InstalarOffice) { 'Microsoft Office, ' } else { '' }) + (($AppsInstalar | ForEach-Object { $_[1] }) -join ', ') + ' (precisa de internet).')
+if ($ManterSoBasico) { Write-Host 'Remove todas as aplicações e programas que não fazem parte do básico (drivers e Windows ficam).' }
 Write-Host 'Os browsers vão ser fechados. Pode demorar entre 10 e 60 minutos.'
 Write-Host ''
 
@@ -665,7 +710,31 @@ Passo '1/8 A remover aplicações desnecessárias'
 
 $Provisionadas = Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue
 $AppsPorRemover = @()
-foreach ($a in $AppsRemover) {
+
+function Corresponde([string]$nome, $padroes) {
+  foreach ($pd in $padroes) { if ($nome -like $pd) { return $true } }
+  return $false
+}
+
+# Manter só o básico: junta à lista as aplicações da Loja que não estão em $AppsManter.
+# Só entram aplicações instaladas pela Loja (as do sistema e as da escola nunca são tocadas).
+$ListaRemover = @($AppsRemover)
+if ($ManterSoBasico) {
+  $extra = @()
+  foreach ($pk in @(Get-AppxPackage -AllUsers -ErrorAction SilentlyContinue)) {
+    if ($pk.IsFramework -or $pk.IsResourcePackage -or $pk.NonRemovable) { continue }
+    if ("$($pk.SignatureKind)" -ne 'Store') { continue }
+    if (Corresponde $pk.Name $AppsManter) { continue }
+    if ($extra -notcontains $pk.Name) { $extra += $pk.Name }
+  }
+  foreach ($pv in @($Provisionadas)) {
+    if (-not $pv.DisplayName -or (Corresponde $pv.DisplayName $AppsManter)) { continue }
+    if ($extra -notcontains $pv.DisplayName) { $extra += $pv.DisplayName }
+  }
+  $ListaRemover += @($extra | Where-Object { -not (Corresponde $_ $AppsRemover) })
+}
+
+foreach ($a in $ListaRemover) {
   $removida = $false
   # Aplicações em "pacote" (bundle) têm de ser removidas pelo pacote, não pela parte principal
   $pacotes = @(Get-AppxPackage -AllUsers -PackageTypeFilter Bundle -Name $a -ErrorAction SilentlyContinue)
@@ -707,6 +776,26 @@ foreach ($a in $AppsRemover) {
 $PadroesNet = @($ProgramasRemover | Where-Object { $_ -like 'Microsoft Windows Desktop Runtime*' })
 foreach ($padrao in @($ProgramasRemover | Where-Object { $PadroesNet -notcontains $_ })) {
   foreach ($prog in @(Programas-Instalados | Where-Object { $_.DisplayName -like $padrao -and -not $_.SystemComponent })) {
+    [void](Desinstalar-Programa $prog)
+  }
+}
+
+# Manter só o básico: desinstala os programas que não estão em $ProgramasManter.
+# O Office, o OneDrive, o Teams e o .NET têm tratamento próprio mais abaixo.
+if ($ManterSoBasico) {
+  $TratadosAParte = @($ProgramasRemover) + @('Microsoft Office*', 'Microsoft 365*', 'Microsoft OneDrive*', 'Teams Machine-Wide Installer*')
+  $vistos = @()
+  foreach ($prog in @(Programas-Instalados | Where-Object {
+      -not $_.SystemComponent -and -not $_.ParentKeyName -and ($_.UninstallString -or $_.QuietUninstallString) -and
+      "$($_.ReleaseType)" -notmatch 'Update|Hotfix' })) {
+    $n = $prog.DisplayName
+    if ($vistos -contains $n) { continue }
+    $vistos += $n
+    if ((Corresponde $n $ProgramasManter) -or (Corresponde $n $TratadosAParte)) { continue }
+    # Peças do Office (OneNote, Project, Visio...): saem com o bloco do Office
+    if ("$($prog.UninstallString)" -match '(?i)OfficeClickToRun') { continue }
+    # Pode já ter saído com outro programa (por exemplo, a entrada de 32 bits do mesmo programa)
+    if (@(Programas-Instalados | Where-Object { $_.DisplayName -eq $n }).Count -eq 0) { continue }
     [void](Desinstalar-Programa $prog)
   }
 }
@@ -787,8 +876,10 @@ foreach ($nomePk in 'Microsoft.Paint', 'Microsoft.WindowsCamera', 'MSTeams', 'Mi
   Marcar-Retirada "$($nomePk)_8wekyb3d8bbwe"
 }
 Marcar-Retirada 'Clipchamp.Clipchamp_yxz26nhyzhsrt'   # o Clipchamp tem outro editor
-# As Fotografias ficam: desfaz a marcação de uma versão anterior deste script, se existir
-Remove-Item -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\Microsoft.Windows.Photos_8wekyb3d8bbwe' -Force -ErrorAction SilentlyContinue
+# As Fotografias e o Obter Ajuda ficam: desfaz a marcação de versões anteriores deste script, se existir
+foreach ($fam in 'Microsoft.Windows.Photos_8wekyb3d8bbwe', 'Microsoft.GetHelp_8wekyb3d8bbwe') {
+  Remove-Item -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Deprovisioned\$fam" -Force -ErrorAction SilentlyContinue
+}
 
 # Teams clássico: o "Teams Machine-Wide Installer" volta a instalar o Teams em cada conta ao entrar
 foreach ($chave in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
