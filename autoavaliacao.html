@@ -142,7 +142,7 @@ legend { padding: 0; }
     <label class="f">O teu nome
       <select id="aluno5" required><option value="">Escolhe o teu nome…</option></select>
     </label>
-    <p class="escala">Marca o que achas de cada frase. Responde com honestidade: isto não é a tua nota.</p>
+    <p class="escala">Preenche só a ficha da disciplina que o professor pedir (TIC ou CEA-STEAM). Marca o que achas de cada frase. Responde com honestidade: isto não é a tua nota.</p>
     <div id="fichas5"></div>
     <div class="row">
       <button class="btn" id="b5" type="submit">Enviar a autoavaliação</button>
@@ -320,7 +320,10 @@ $('passo5').addEventListener('submit', async e => {
   const numero = parseInt($('aluno5').value, 10);
   const val = n => { const c = document.querySelector('input[name="' + n + '"]:checked'); return c ? parseInt(c.value, 10) : null; };
   if (!numero) { $('aluno5').classList.add('err'); msg($('m5'), 'bad', 'Falta escolher o teu nome.'); $('aluno5').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  const fichas = discsDoAluno().filter(f => !enviadas5[f.disc]).map(f => ({ f, itens: f.itens.map((_, i) => val(f.disc + 'i' + i)), nivel: val('n' + f.disc), melhorar: $('ml' + f.disc).value }));
+  // Cada disciplina é independente: uma ficha toda em branco não se envia (ex.: só CEA-STEAM numa aula de CEA).
+  const todas = discsDoAluno().filter(f => !enviadas5[f.disc]).map(f => ({ f, itens: f.itens.map((_, i) => val(f.disc + 'i' + i)), nivel: val('n' + f.disc), melhorar: $('ml' + f.disc).value }));
+  const fichas = todas.filter(x => x.itens.some(v => v) || x.nivel || x.melhorar.trim());
+  if (!fichas.length) { msg($('m5'), 'bad', Object.keys(enviadas5).length ? 'Já enviaste esta autoavaliação.' : 'Preenche a ficha da disciplina que estás a avaliar (TIC ou CEA-STEAM).'); return; }
   let falta = false;
   fichas.forEach(x => {
     x.itens.forEach((v, i) => { if (!v) { $(x.f.disc + 'it' + i).classList.add('err'); falta = true; } });
@@ -342,7 +345,7 @@ $('passo5').addEventListener('submit', async e => {
   $('b5').disabled = false;
   if (erros.length) { msg($('m5'), 'bad', erros.join(' · ') + '. Carrega outra vez em Enviar.'); return; }
   const a = sessao.alunos.find(x => x.n === numero);
-  $('resumo').textContent = (a ? a.nome + ', ' : '') + sessao.turma + ' · ' + discsDoAluno().map(f => f.nome + ': ' + (typeof enviadas5[f.disc] === 'number' ? 'nível ' + enviadas5[f.disc] : enviadas5[f.disc])).join(' · ');
+  $('resumo').textContent = (a ? a.nome + ', ' : '') + sessao.turma + ' · ' + discsDoAluno().filter(f => enviadas5[f.disc]).map(f => f.nome + ': ' + (typeof enviadas5[f.disc] === 'number' ? 'nível ' + enviadas5[f.disc] : enviadas5[f.disc])).join(' · ');
   msg($('m5'), '', '');
   $('nota3').textContent = 'Se te enganaste, fala com o professor.';
   $('outra').textContent = 'Preencher para outro aluno';
