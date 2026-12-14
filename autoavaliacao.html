@@ -299,6 +299,8 @@ $('passo2').addEventListener('submit', async e => {
     const a = sessao.alunos.find(x => x.n === numero);
     $('resumo').textContent = (a ? a.nome + ', ' : '') + sessao.turma + ' · nível proposto: ' + nivel;
     msg($('m2'), '', '');
+    $('nota3').textContent = 'Se te enganaste, fala com o professor.';
+    $('outra').textContent = 'Preencher para outro aluno';
     $('passo2').hidden = true; $('passo3').hidden = false; window.scrollTo(0, 0);
   } catch (err) {
     msg($('m2'), 'bad', err.status === 409 ? err.message : (err.message === 'Failed to fetch' ? 'Sem ligação.' : err.message) + ' Carrega outra vez em Enviar.');
@@ -311,7 +313,11 @@ $('outra').addEventListener('click', () => {
     $('passo5').reset(); enviadas5 = {};
     FICHAS5.forEach(f => { $('disc' + f.disc).hidden = false; $('ok' + f.disc).hidden = true; });
     $('passo5').hidden = false;
-  } else $('passo2').hidden = false;
+  } else { // 7.º ano: mesma turma e código, ficha limpa para o próximo aluno
+    $('passo2').reset();
+    document.querySelectorAll('.err').forEach(x => x.classList.remove('err'));
+    $('passo2').hidden = false; window.scrollTo(0, 0); $('aluno').focus();
+  }
 });
 
 $('passo5').addEventListener('submit', async e => {
