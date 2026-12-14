@@ -77,83 +77,89 @@ legend { padding: 0; }
 .tag { font: 600 .8rem var(--body); border-radius: 99px; padding: 2px 10px; background: var(--accent); color: var(--accent-ink); }
 .disc.cea .tag { background: #7719aa; color: #fff; }
 .feito { color: var(--ok); font-weight: 600; font-size: .95rem; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lang { display: inline-flex; border: 2px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--paper); }
+.lang button { font: 600 .9rem var(--body); color: var(--ink); background: transparent; border: 0; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+.lang button + button { border-left: 2px solid var(--line); }
+.lang button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <a class="back" href="/#formularios">← Voltar às atividades</a>
+  <div class="top"><a class="back" href="/#formularios" data-i18n="back">← Voltar às atividades</a>
+  <div class="lang" role="group" aria-label="Idioma / Language / Langue"><button type="button" data-lang="pt" lang="pt-PT">PT</button><button type="button" data-lang="en" lang="en">EN</button><button type="button" data-lang="fr" lang="fr">FR</button></div></div>
   <header>
-    <h1>Autoavaliação</h1>
+    <h1 data-i18n="h1">Autoavaliação</h1>
     <p class="sub" id="titulo">Escolhe a tua turma</p>
   </header>
 
   <!-- Passo 1: turma e código -->
   <section class="card" id="passo1">
-    <h2>1. A tua turma</h2>
+    <h2 data-i18n="p1">1. A tua turma</h2>
     <form id="f1" class="row">
-      <label class="f">Turma
+      <label class="f"><span data-i18n="turma">Turma</span>
         <select id="turma" required>
-          <option value="">Escolhe…</option>
+          <option value="" data-i18n="escolhe">Escolhe…</option>
           <optgroup label="5.º ano"><option>5.º B</option><option>5.º D</option><option>5.º E</option><option>5.º F</option><option>5.º G</option></optgroup>
           <optgroup label="7.º ano"><option>7.º C</option><option>7.º D</option><option>7.º E</option><option>7.º G</option><option>7.º H</option></optgroup>
         </select>
       </label>
-      <label class="f">Código da turma
-        <input type="text" id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required placeholder="O professor diz-te o código">
+      <label class="f"><span data-i18n="codigo">Código da turma</span>
+        <input type="text" id="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20" required placeholder="O professor diz-te o código" data-i18n-ph="codigo_ph">
       </label>
-      <button class="btn" id="b1" type="submit">Continuar</button>
+      <button class="btn" id="b1" type="submit" data-i18n="continuar">Continuar</button>
     </form>
     <div class="msg" id="m1" hidden></div>
   </section>
 
   <!-- Passo 2: nome e respostas -->
   <form class="card" id="passo2" hidden novalidate>
-    <h2>2. Quem és?</h2>
-    <label class="f">O teu nome
-      <select id="aluno" required><option value="">Escolhe o teu nome…</option></select>
+    <h2 data-i18n="quem">2. Quem és?</h2>
+    <label class="f"><span data-i18n="nome">O teu nome</span>
+      <select id="aluno" required><option value="" data-i18n="escolhe_nome">Escolhe o teu nome…</option></select>
     </label>
 
-    <h2>3. Durante o período…</h2>
-    <p class="escala">1 = nunca ou muito pouco · 5 = sempre ou muito bem. Responde com honestidade: isto não é a tua nota.</p>
+    <h2 data-i18n="durante">3. Durante o período…</h2>
+    <p class="escala" data-i18n="escala7">1 = nunca ou muito pouco · 5 = sempre ou muito bem. Responde com honestidade: isto não é a tua nota.</p>
     <div id="itens"></div>
 
     <fieldset class="nivel" id="fnivel">
-      <legend><h2>4. Que nível achas que mereces?</h2></legend>
+      <legend><h2 data-i18n="nivel_q">4. Que nível achas que mereces?</h2></legend>
       <div class="opts" id="nivel"></div>
     </fieldset>
 
-    <label class="f">Porquê? (uma frase)
+    <label class="f"><span data-i18n="porque">Porquê? (uma frase)</span>
       <textarea id="porque" maxlength="400"></textarea>
     </label>
-    <label class="f">No próximo período vou melhorar…
+    <label class="f"><span data-i18n="melhorar7">No próximo período vou melhorar…</span>
       <textarea id="melhorar" maxlength="400"></textarea>
     </label>
 
     <div class="row">
-      <button class="btn" id="b2" type="submit">Enviar a autoavaliação</button>
-      <button class="btn ghost" id="voltar" type="button">Mudar de turma</button>
+      <button class="btn" id="b2" type="submit" data-i18n="enviar">Enviar a autoavaliação</button>
+      <button class="btn ghost" id="voltar" type="button" data-i18n="mudar">Mudar de turma</button>
     </div>
     <div class="msg" id="m2" hidden></div>
   </form>
 
   <!-- Passo 2 (5.º ano): nome e as duas fichas, TIC e CEA-STEAM -->
   <form class="card" id="passo5" hidden novalidate>
-    <h2>2. Quem és?</h2>
-    <label class="f">O teu nome
-      <select id="aluno5" required><option value="">Escolhe o teu nome…</option></select>
+    <h2 data-i18n="quem">2. Quem és?</h2>
+    <label class="f"><span data-i18n="nome">O teu nome</span>
+      <select id="aluno5" required><option value="" data-i18n="escolhe_nome">Escolhe o teu nome…</option></select>
     </label>
-    <p class="escala">Preenche só a ficha da disciplina que o professor pedir (TIC ou CEA-STEAM). Marca o que achas de cada frase. Responde com honestidade: isto não é a tua nota.</p>
+    <p class="escala" data-i18n="escala5">Preenche só a ficha da disciplina que o professor pedir (TIC ou CEA-STEAM). Marca o que achas de cada frase. Responde com honestidade: isto não é a tua nota.</p>
     <div id="fichas5"></div>
     <div class="row">
-      <button class="btn" id="b5" type="submit">Enviar a autoavaliação</button>
-      <button class="btn ghost" id="voltar5" type="button">Mudar de turma</button>
+      <button class="btn" id="b5" type="submit" data-i18n="enviar">Enviar a autoavaliação</button>
+      <button class="btn ghost" id="voltar5" type="button" data-i18n="mudar">Mudar de turma</button>
     </div>
     <div class="msg" id="m5" hidden></div>
   </form>
 
   <!-- Passo 3: enviado -->
   <section class="card fim" id="passo3" hidden>
-    <p class="big">Autoavaliação enviada ✓</p>
+    <p class="big" data-i18n="enviada">Autoavaliação enviada ✓</p>
     <p id="resumo" class="sub"></p>
     <p class="sub" id="nota3">Se te enganaste, podes voltar a preencher: fica a última resposta.</p>
     <div><button class="btn ghost" id="outra" type="button">Preencher outra vez</button></div>
@@ -162,37 +168,103 @@ legend { padding: 0; }
 
 <script>
 const API = 'https://profleoaf-autoavaliacao.leonardo1924miei.workers.dev';
-const ITENS = [
-  'Fiz as tarefas pedidas e entreguei-as dentro do prazo.',
-  'Percebi a matéria do período.',
-  'Trabalhei bem com o meu par no projeto.',
-  'Estive atento e participei nas aulas.',
-  'Respeitei os colegas, o professor e o material da sala.',
-  'Usei o computador e a internet de forma segura e responsável.',
-];
+const TXT = {
+  pt: {
+    back: '← Voltar às atividades', h1: 'Autoavaliação', escolhe_turma: 'Escolhe a tua turma', p1: '1. A tua turma', turma: 'Turma', escolhe: 'Escolhe…',
+    codigo: 'Código da turma', codigo_ph: 'O professor diz-te o código', continuar: 'Continuar', quem: '2. Quem és?', nome: 'O teu nome', escolhe_nome: 'Escolhe o teu nome…',
+    durante: '3. Durante o período…', escala7: '1 = nunca ou muito pouco · 5 = sempre ou muito bem. Responde com honestidade: isto não é a tua nota.',
+    nivel_q: '4. Que nível achas que mereces?', porque: 'Porquê? (uma frase)', melhorar7: 'No próximo período vou melhorar…', enviar: 'Enviar a autoavaliação', mudar: 'Mudar de turma',
+    escala5: 'Preenche só a ficha da disciplina que o professor pedir (TIC ou CEA-STEAM). Marca o que achas de cada frase. Responde com honestidade: isto não é a tua nota.',
+    enviada: 'Autoavaliação enviada ✓', enganaste: 'Se te enganaste, fala com o professor.', outro: 'Preencher para outro aluno',
+    durante5: 'Durante o período…', nivel_disc: d => 'Que nível achas que mereces em ' + d + '?', melhorar5: 'O que queres melhorar no próximo período?',
+    falta_turma: 'Escolhe a turma e escreve o código.', verificar: 'A verificar…', sem_lig: 'Sem ligação. Tenta outra vez.', sem_lig2: 'Sem ligação.', sem_lig3: 'sem ligação',
+    falta: 'Falta escolher ', o_nome: 'o teu nome', linhas: 'todas as linhas de 1 a 5', o_nivel: 'o nível', a_enviar: 'A enviar…', carrega: ' Carrega outra vez em Enviar.',
+    falta_nome5: 'Falta escolher o teu nome.', ja_enviaste: 'Já enviaste esta autoavaliação.', preenche_disc: 'Preenche a ficha da disciplina que estás a avaliar (TIC ou CEA-STEAM).',
+    falta5: 'Falta responder a algumas frases ou escolher o nível (marcado a vermelho).', disc_enviada: d => d + ' enviada ✓', ja_tinha: 'já tinha sido enviada',
+    nivel_proposto: 'nível proposto', nivel: 'nível', ano5: '5.º ano', per: { '1P': '1.º período', '2P': '2.º período', '3P': '3.º período' },
+  },
+  en: {
+    back: '← Back to activities', h1: 'Self-assessment', escolhe_turma: 'Choose your class', p1: '1. Your class', turma: 'Class', escolhe: 'Choose…',
+    codigo: 'Class code', codigo_ph: 'Your teacher will give you the code', continuar: 'Continue', quem: '2. Who are you?', nome: 'Your name', escolhe_nome: 'Choose your name…',
+    durante: '3. During the term…', escala7: '1 = never or very little · 5 = always or very well. Answer honestly: this is not your grade.',
+    nivel_q: '4. What level do you think you deserve?', porque: 'Why? (one sentence)', melhorar7: 'Next term I will improve…', enviar: 'Send my self-assessment', mudar: 'Change class',
+    escala5: 'Fill in only the form for the subject your teacher asks for (TIC or CEA-STEAM). Mark what you think about each sentence. Answer honestly: this is not your grade.',
+    enviada: 'Self-assessment sent ✓', enganaste: 'If you made a mistake, talk to your teacher.', outro: 'Fill in for another student',
+    durante5: 'During the term…', nivel_disc: d => 'What level do you think you deserve in ' + d + '?', melhorar5: 'What do you want to improve next term?',
+    falta_turma: 'Choose your class and type the code.', verificar: 'Checking…', sem_lig: 'No connection. Try again.', sem_lig2: 'No connection.', sem_lig3: 'no connection',
+    falta: 'Still missing: ', o_nome: 'your name', linhas: 'every line from 1 to 5', o_nivel: 'the level', a_enviar: 'Sending…', carrega: ' Press Send again.',
+    falta_nome5: 'Choose your name first.', ja_enviaste: 'You have already sent this self-assessment.', preenche_disc: 'Fill in the form for the subject you are assessing (TIC or CEA-STEAM).',
+    falta5: 'Some sentences or the level are still missing (marked in red).', disc_enviada: d => d + ' sent ✓', ja_tinha: 'had already been sent',
+    nivel_proposto: 'proposed level', nivel: 'level', ano5: 'Year 5', per: { '1P': '1st term', '2P': '2nd term', '3P': '3rd term' },
+  },
+  fr: {
+    back: '← Retour aux activités', h1: 'Auto-évaluation', escolhe_turma: 'Choisis ta classe', p1: '1. Ta classe', turma: 'Classe', escolhe: 'Choisis…',
+    codigo: 'Code de la classe', codigo_ph: 'Le professeur te donne le code', continuar: 'Continuer', quem: '2. Qui es-tu ?', nome: 'Ton nom', escolhe_nome: 'Choisis ton nom…',
+    durante: '3. Pendant le trimestre…', escala7: '1 = jamais ou très peu · 5 = toujours ou très bien. Réponds honnêtement : ce n’est pas ta note.',
+    nivel_q: '4. Quel niveau penses-tu mériter ?', porque: 'Pourquoi ? (une phrase)', melhorar7: 'Au prochain trimestre, je vais améliorer…', enviar: 'Envoyer mon auto-évaluation', mudar: 'Changer de classe',
+    escala5: 'Remplis seulement la fiche de la matière demandée par le professeur (TIC ou CEA-STEAM). Indique ce que tu penses de chaque phrase. Réponds honnêtement : ce n’est pas ta note.',
+    enviada: 'Auto-évaluation envoyée ✓', enganaste: 'Si tu t’es trompé, parle au professeur.', outro: 'Remplir pour un autre élève',
+    durante5: 'Pendant le trimestre…', nivel_disc: d => 'Quel niveau penses-tu mériter en ' + d + ' ?', melhorar5: 'Que veux-tu améliorer au prochain trimestre ?',
+    falta_turma: 'Choisis ta classe et écris le code.', verificar: 'Vérification…', sem_lig: 'Pas de connexion. Réessaie.', sem_lig2: 'Pas de connexion.', sem_lig3: 'pas de connexion',
+    falta: 'Il manque : ', o_nome: 'ton nom', linhas: 'toutes les lignes de 1 à 5', o_nivel: 'le niveau', a_enviar: 'Envoi…', carrega: ' Appuie de nouveau sur Envoyer.',
+    falta_nome5: 'Choisis d’abord ton nom.', ja_enviaste: 'Tu as déjà envoyé cette auto-évaluation.', preenche_disc: 'Remplis la fiche de la matière que tu évalues (TIC ou CEA-STEAM).',
+    falta5: 'Il manque des réponses ou le niveau (en rouge).', disc_enviada: d => d + ' envoyée ✓', ja_tinha: 'avait déjà été envoyée',
+    nivel_proposto: 'niveau proposé', nivel: 'niveau', ano5: '5e année', per: { '1P': '1er trimestre', '2P': '2e trimestre', '3P': '3e trimestre' },
+  },
+};
+const ITENS = {
+  pt: [
+    'Fiz as tarefas pedidas e entreguei-as dentro do prazo.',
+    'Percebi a matéria do período.',
+    'Trabalhei bem com o meu par no projeto.',
+    'Estive atento e participei nas aulas.',
+    'Respeitei os colegas, o professor e o material da sala.',
+    'Usei o computador e a internet de forma segura e responsável.',
+  ],
+  en: [
+    'I did the tasks I was given and handed them in on time.',
+    'I understood this term’s subject matter.',
+    'I worked well with my partner on the project.',
+    'I paid attention and took part in class.',
+    'I respected my classmates, the teacher and the classroom equipment.',
+    'I used the computer and the internet safely and responsibly.',
+  ],
+  fr: [
+    'J’ai fait les tâches demandées et je les ai rendues à temps.',
+    'J’ai compris la matière du trimestre.',
+    'J’ai bien travaillé avec mon binôme sur le projet.',
+    'J’ai été attentif et j’ai participé aux cours.',
+    'J’ai respecté mes camarades, le professeur et le matériel de la salle.',
+    'J’ai utilisé l’ordinateur et internet de façon sûre et responsable.',
+  ],
+};
 // Fichas do 5.º ano: as mesmas frases das fichas em papel, separadas por disciplina.
 const FICHAS5 = [
-  { disc: 'TIC', nome: 'TIC', itens: [
-    'Entro no Office 365 sozinho.',
-    'Criei o meu portefólio no OneNote.',
-    'Colei a ligação do portefólio no Word da turma.',
-    'Fiz o meu avatar e coloquei-o em OS MEUS DADOS.',
-    'Trabalhei nas aulas sem precisar de muita ajuda.',
-    'Respeitei os colegas, o professor e os computadores.',
-    'Participei nas aulas.',
-  ] },
-  { disc: 'CEA', nome: 'CEA-STEAM', itens: [
-    'Uso o bloco "repete" para o Scratch fazer a mesma coisa várias vezes.',
-    'Desenho formas no Scratch (quadrado, rosácea…).',
-    'Ponho uma personagem a andar com as setas do teclado.',
-    'Uso "se… então" para o jogo reagir (voltar ao início na parede, dizer "Ganhei!" na meta).',
-    'Quando o programa não funciona, procuro o erro e corrijo-o.',
-    'Respeitei os colegas, o professor e o material do laboratório.',
-    'Participei nas aulas.',
-  ] },
+  { disc: 'TIC', nome: 'TIC', itens: {
+    pt: ['Entro no Office 365 sozinho.', 'Criei o meu portefólio no OneNote.', 'Colei a ligação do portefólio no Word da turma.', 'Fiz o meu avatar e coloquei-o em OS MEUS DADOS.',
+      'Trabalhei nas aulas sem precisar de muita ajuda.', 'Respeitei os colegas, o professor e os computadores.', 'Participei nas aulas.'],
+    en: ['I log in to Office 365 on my own.', 'I created my portfolio in OneNote.', 'I pasted my portfolio link into the class Word document.', 'I made my avatar and put it in OS MEUS DADOS.',
+      'I worked in class without needing much help.', 'I respected my classmates, the teacher and the computers.', 'I took part in class.'],
+    fr: ['Je me connecte seul à Office 365.', 'J’ai créé mon portfolio dans OneNote.', 'J’ai collé le lien de mon portfolio dans le Word de la classe.', 'J’ai fait mon avatar et je l’ai mis dans OS MEUS DADOS.',
+      'J’ai travaillé en cours sans avoir besoin de beaucoup d’aide.', 'J’ai respecté mes camarades, le professeur et les ordinateurs.', 'J’ai participé aux cours.'],
+  } },
+  { disc: 'CEA', nome: 'CEA-STEAM', itens: {
+    pt: ['Uso o bloco "repete" para o Scratch fazer a mesma coisa várias vezes.', 'Desenho formas no Scratch (quadrado, rosácea…).', 'Ponho uma personagem a andar com as setas do teclado.',
+      'Uso "se… então" para o jogo reagir (voltar ao início na parede, dizer "Ganhei!" na meta).', 'Quando o programa não funciona, procuro o erro e corrijo-o.',
+      'Respeitei os colegas, o professor e o material do laboratório.', 'Participei nas aulas.'],
+    en: ['I use the "repeat" block to make Scratch do the same thing several times.', 'I draw shapes in Scratch (square, rosette…).', 'I make a sprite walk with the arrow keys.',
+      'I use "if… then" so the game reacts (back to the start at the wall, saying "I won!" at the finish).', 'When the program doesn’t work, I look for the mistake and fix it.',
+      'I respected my classmates, the teacher and the lab equipment.', 'I took part in class.'],
+    fr: ['J’utilise le bloc « répéter » pour que Scratch fasse la même chose plusieurs fois.', 'Je dessine des formes dans Scratch (carré, rosace…).', 'Je fais marcher un personnage avec les flèches du clavier.',
+      'J’utilise « si… alors » pour que le jeu réagisse (retour au départ contre le mur, dire « J’ai gagné ! » à l’arrivée).', 'Quand le programme ne marche pas, je cherche l’erreur et je la corrige.',
+      'J’ai respecté mes camarades, le professeur et le matériel du laboratoire.', 'J’ai participé aux cours.'],
+  } },
 ];
-const RESP5 = [[3, 'Sim'], [2, 'Mais ou menos'], [1, 'Ainda não']];
-const PERIODOS = { '1P': '1.º período', '2P': '2.º período', '3P': '3.º período' };
+const RESP5 = { pt: [[3, 'Sim'], [2, 'Mais ou menos'], [1, 'Ainda não']], en: [[3, 'Yes'], [2, 'Sort of'], [1, 'Not yet']], fr: [[3, 'Oui'], [2, 'Plus ou moins'], [1, 'Pas encore']] };
+let LANG = 'pt';
+try { const l = localStorage.getItem('auto-lang'); if (TXT[l]) LANG = l; } catch (e) {}
+const T = k => TXT[LANG][k];
+let cab = null; // título depois de escolher a turma: { q, periodo, titulo }
 const quinto = t => /^5/.test(t);
 const $ = id => document.getElementById(id);
 let sessao = null; // { turma, codigo, alunos }
@@ -207,9 +279,9 @@ function escala(nome, grande) {
   }
   return d;
 }
-ITENS.forEach((t, i) => {
+ITENS.pt.forEach((t, i) => {
   const fs = document.createElement('fieldset'); fs.className = 'item'; fs.id = 'it' + i;
-  fs.innerHTML = '<legend><p>' + (i + 1) + '. ' + t + '</p></legend>';
+  fs.innerHTML = '<legend><p data-item="' + i + '"></p></legend>';
   fs.appendChild(escala('i' + i));
   $('itens').appendChild(fs);
 });
@@ -218,27 +290,55 @@ $('nivel').replaceWith(Object.assign(escala('nivel'), { id: 'nivel' }));
 // ---------- Fichas do 5.º ano ----------
 function escala3(nome) {
   const d = document.createElement('div'); d.className = 'opts tres';
-  RESP5.forEach(([v, t]) => {
+  RESP5.pt.forEach(([v], k) => {
     const id = nome + '-' + v;
-    d.insertAdjacentHTML('beforeend', '<input type="radio" name="' + nome + '" id="' + id + '" value="' + v + '"><label for="' + id + '">' + t + '</label>');
+    d.insertAdjacentHTML('beforeend', '<input type="radio" name="' + nome + '" id="' + id + '" value="' + v + '"><label for="' + id + '" data-resp="' + k + '"></label>');
   });
   return d;
 }
 FICHAS5.forEach(f => {
   const sec = document.createElement('section'); sec.className = 'disc ' + f.disc.toLowerCase(); sec.id = 'disc' + f.disc;
-  sec.innerHTML = '<h2><span class="tag">' + f.nome + '</span> Durante o período…</h2><div class="itens"></div>' +
-    '<fieldset class="nivel" id="fn' + f.disc + '"><legend><p class="quem">Que nível achas que mereces em ' + f.nome + '?</p></legend></fieldset>' +
-    '<label class="f">O que queres melhorar no próximo período?<textarea id="ml' + f.disc + '" maxlength="400"></textarea></label>' +
+  sec.innerHTML = '<h2><span class="tag">' + f.nome + '</span> <span data-i18n="durante5"></span></h2><div class="itens"></div>' +
+    '<fieldset class="nivel" id="fn' + f.disc + '"><legend><p class="quem" data-niveldisc="' + f.nome + '"></p></legend></fieldset>' +
+    '<label class="f"><span data-i18n="melhorar5"></span><textarea id="ml' + f.disc + '" maxlength="400"></textarea></label>' +
     '<p class="feito" id="ok' + f.disc + '" hidden></p>';
-  f.itens.forEach((t, i) => {
+  f.itens.pt.forEach((t, i) => {
     const fs = document.createElement('fieldset'); fs.className = 'item'; fs.id = f.disc + 'it' + i;
-    fs.innerHTML = '<legend><p>' + (i + 1) + '. ' + t + '</p></legend>';
+    fs.innerHTML = '<legend><p data-disc="' + f.disc + '" data-item="' + i + '"></p></legend>';
     fs.appendChild(escala3(f.disc + 'i' + i));
     sec.querySelector('.itens').appendChild(fs);
   });
   sec.querySelector('fieldset.nivel').appendChild(escala('n' + f.disc));
   $('fichas5').appendChild(sec);
 });
+// ---------- Idioma ----------
+function titulo() {
+  if (!cab) return T('escolhe_turma');
+  if (cab.q) return 'TIC e CEA-STEAM · ' + T('ano5') + ' · ' + (T('per')[cab.periodo] || cab.periodo);
+  if (LANG === 'pt' && cab.titulo) return cab.titulo; // título escrito pelo professor (em português)
+  return T('h1') + (T('per')[cab.periodo] ? ' · ' + T('per')[cab.periodo] : '');
+}
+function aplicarIdioma(l) {
+  if (TXT[l]) LANG = l;
+  try { localStorage.setItem('auto-lang', LANG); } catch (e) {}
+  document.documentElement.lang = { pt: 'pt-PT', en: 'en', fr: 'fr' }[LANG];
+  document.title = T('h1');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = T(el.dataset.i18nPh); });
+  document.querySelectorAll('p[data-item]').forEach(el => {
+    const lista = el.dataset.disc ? FICHAS5.find(f => f.disc === el.dataset.disc).itens[LANG] : ITENS[LANG];
+    el.textContent = (+el.dataset.item + 1) + '. ' + lista[+el.dataset.item];
+  });
+  document.querySelectorAll('label[data-resp]').forEach(el => { el.textContent = RESP5[LANG][+el.dataset.resp][1]; });
+  document.querySelectorAll('[data-niveldisc]').forEach(el => { el.textContent = T('nivel_disc')(el.dataset.niveldisc); });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === LANG)));
+  $('titulo').textContent = titulo();
+  if (!$('passo3').hidden) { $('nota3').textContent = T('enganaste'); $('outra').textContent = T('outro'); }
+  document.querySelectorAll('.msg').forEach(m => { m.hidden = true; m.textContent = ''; });
+  document.querySelectorAll('.feito').forEach(m => { const d = m.id.slice(2); if (!m.hidden && enviadas5[d]) m.textContent = T('disc_enviada')(FICHAS5.find(f => f.disc === d).nome); });
+}
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => aplicarIdioma(b.dataset.lang)));
+
 function discsDoAluno() {
   const a = sessao && sessao.alunos.find(x => x.n === parseInt($('aluno5').value, 10));
   return FICHAS5.filter(f => !a || !a.so || a.so === f.disc);
@@ -259,21 +359,21 @@ async function post(caminho, corpo) {
 $('f1').addEventListener('submit', async e => {
   e.preventDefault();
   const turma = $('turma').value, codigo = $('codigo').value.trim();
-  if (!turma || !codigo) { msg($('m1'), 'bad', 'Escolhe a turma e escreve o código.'); return; }
-  $('b1').disabled = true; msg($('m1'), 'ok', 'A verificar…');
+  if (!turma || !codigo) { msg($('m1'), 'bad', T('falta_turma')); return; }
+  $('b1').disabled = true; msg($('m1'), 'ok', T('verificar'));
   try {
     const j = await post('/auto/turma', { turma, codigo });
     sessao = { turma, codigo, alunos: j.alunos };
     enviadas5 = {};
     const q = quinto(turma);
-    if (q) $('titulo').textContent = 'TIC e CEA-STEAM · 5.º ano · ' + (PERIODOS[j.periodo] || j.periodo);
-    else if (j.titulo) $('titulo').textContent = j.titulo;
+    cab = { q, periodo: j.periodo, titulo: j.titulo };
+    $('titulo').textContent = titulo();
     const sel = q ? $('aluno5') : $('aluno'); sel.length = 1;
     j.alunos.forEach(a => sel.add(new Option(a.n + ' · ' + a.nome, a.n)));
     msg($('m1'), '', '');
     $('passo1').hidden = true; $(q ? 'passo5' : 'passo2').hidden = false; sel.focus();
   } catch (err) {
-    msg($('m1'), 'bad', err.message === 'Failed to fetch' ? 'Sem ligação. Tenta outra vez.' : err.message);
+    msg($('m1'), 'bad', err.message === 'Failed to fetch' ? T('sem_lig') : err.message);
   } finally { $('b1').disabled = false; }
 });
 
@@ -285,25 +385,25 @@ $('passo2').addEventListener('submit', async e => {
   document.querySelectorAll('.err').forEach(x => x.classList.remove('err'));
   const numero = parseInt($('aluno').value, 10);
   const val = n => { const c = document.querySelector('input[name="' + n + '"]:checked'); return c ? parseInt(c.value, 10) : null; };
-  const itens = ITENS.map((_, i) => val('i' + i));
+  const itens = ITENS.pt.map((_, i) => val('i' + i));
   const nivel = val('nivel');
   const falta = [];
-  if (!numero) { falta.push('o teu nome'); $('aluno').classList.add('err'); }
+  if (!numero) { falta.push(T('o_nome')); $('aluno').classList.add('err'); }
   itens.forEach((v, i) => { if (!v) $('it' + i).classList.add('err'); });
-  if (itens.some(v => !v)) falta.push('todas as linhas de 1 a 5');
-  if (!nivel) { falta.push('o nível'); $('fnivel').classList.add('err'); }
-  if (falta.length) { msg($('m2'), 'bad', 'Falta escolher ' + falta.join(', ') + '.'); const p = document.querySelector('.err'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  $('b2').disabled = true; msg($('m2'), 'ok', 'A enviar…');
+  if (itens.some(v => !v)) falta.push(T('linhas'));
+  if (!nivel) { falta.push(T('o_nivel')); $('fnivel').classList.add('err'); }
+  if (falta.length) { msg($('m2'), 'bad', T('falta') + falta.join(', ') + '.'); const p = document.querySelector('.err'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  $('b2').disabled = true; msg($('m2'), 'ok', T('a_enviar'));
   try {
     await post('/auto/resposta', { turma: sessao.turma, codigo: sessao.codigo, numero, itens, nivel, porque: $('porque').value, melhorar: $('melhorar').value });
     const a = sessao.alunos.find(x => x.n === numero);
-    $('resumo').textContent = (a ? a.nome + ', ' : '') + sessao.turma + ' · nível proposto: ' + nivel;
+    $('resumo').textContent = (a ? a.nome + ', ' : '') + sessao.turma + ' · ' + T('nivel_proposto') + ': ' + nivel;
     msg($('m2'), '', '');
-    $('nota3').textContent = 'Se te enganaste, fala com o professor.';
-    $('outra').textContent = 'Preencher para outro aluno';
+    $('nota3').textContent = T('enganaste');
+    $('outra').textContent = T('outro');
     $('passo2').hidden = true; $('passo3').hidden = false; window.scrollTo(0, 0);
   } catch (err) {
-    msg($('m2'), 'bad', err.status === 409 ? err.message : (err.message === 'Failed to fetch' ? 'Sem ligação.' : err.message) + ' Carrega outra vez em Enviar.');
+    msg($('m2'), 'bad', err.status === 409 ? err.message : (err.message === 'Failed to fetch' ? T('sem_lig2') : err.message) + T('carrega'));
   } finally { $('b2').disabled = false; }
 });
 
@@ -325,38 +425,39 @@ $('passo5').addEventListener('submit', async e => {
   document.querySelectorAll('.err').forEach(x => x.classList.remove('err'));
   const numero = parseInt($('aluno5').value, 10);
   const val = n => { const c = document.querySelector('input[name="' + n + '"]:checked'); return c ? parseInt(c.value, 10) : null; };
-  if (!numero) { $('aluno5').classList.add('err'); msg($('m5'), 'bad', 'Falta escolher o teu nome.'); $('aluno5').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  if (!numero) { $('aluno5').classList.add('err'); msg($('m5'), 'bad', T('falta_nome5')); $('aluno5').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
   // Cada disciplina é independente: uma ficha toda em branco não se envia (ex.: só CEA-STEAM numa aula de CEA).
-  const todas = discsDoAluno().filter(f => !enviadas5[f.disc]).map(f => ({ f, itens: f.itens.map((_, i) => val(f.disc + 'i' + i)), nivel: val('n' + f.disc), melhorar: $('ml' + f.disc).value }));
+  const todas = discsDoAluno().filter(f => !enviadas5[f.disc]).map(f => ({ f, itens: f.itens.pt.map((_, i) => val(f.disc + 'i' + i)), nivel: val('n' + f.disc), melhorar: $('ml' + f.disc).value }));
   const fichas = todas.filter(x => x.itens.some(v => v) || x.nivel || x.melhorar.trim());
-  if (!fichas.length) { msg($('m5'), 'bad', Object.keys(enviadas5).length ? 'Já enviaste esta autoavaliação.' : 'Preenche a ficha da disciplina que estás a avaliar (TIC ou CEA-STEAM).'); return; }
+  if (!fichas.length) { msg($('m5'), 'bad', Object.keys(enviadas5).length ? T('ja_enviaste') : T('preenche_disc')); return; }
   let falta = false;
   fichas.forEach(x => {
     x.itens.forEach((v, i) => { if (!v) { $(x.f.disc + 'it' + i).classList.add('err'); falta = true; } });
     if (!x.nivel) { $('fn' + x.f.disc).classList.add('err'); falta = true; }
   });
-  if (falta) { msg($('m5'), 'bad', 'Falta responder a algumas frases ou escolher o nível (marcado a vermelho).'); const p = document.querySelector('.err'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
-  $('b5').disabled = true; msg($('m5'), 'ok', 'A enviar…');
+  if (falta) { msg($('m5'), 'bad', T('falta5')); const p = document.querySelector('.err'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+  $('b5').disabled = true; msg($('m5'), 'ok', T('a_enviar'));
   const erros = [];
   for (const x of fichas) {
     try {
       await post('/auto/resposta', { turma: sessao.turma, codigo: sessao.codigo, numero, disc: x.f.disc, itens: x.itens, nivel: x.nivel, melhorar: x.melhorar });
       enviadas5[x.f.disc] = x.nivel;
     } catch (err) {
-      if (err.status === 409) enviadas5[x.f.disc] = 'já tinha sido enviada';
-      else erros.push(x.f.nome + ': ' + (err.message === 'Failed to fetch' ? 'sem ligação' : err.message));
+      if (err.status === 409) enviadas5[x.f.disc] = T('ja_tinha');
+      else erros.push(x.f.nome + ': ' + (err.message === 'Failed to fetch' ? T('sem_lig3') : err.message));
     }
-    if (enviadas5[x.f.disc]) { $('ok' + x.f.disc).textContent = x.f.nome + ' enviada ✓'; $('ok' + x.f.disc).hidden = false; }
+    if (enviadas5[x.f.disc]) { $('ok' + x.f.disc).textContent = T('disc_enviada')(x.f.nome); $('ok' + x.f.disc).hidden = false; }
   }
   $('b5').disabled = false;
-  if (erros.length) { msg($('m5'), 'bad', erros.join(' · ') + '. Carrega outra vez em Enviar.'); return; }
+  if (erros.length) { msg($('m5'), 'bad', erros.join(' · ') + '.' + T('carrega')); return; }
   const a = sessao.alunos.find(x => x.n === numero);
-  $('resumo').textContent = (a ? a.nome + ', ' : '') + sessao.turma + ' · ' + discsDoAluno().filter(f => enviadas5[f.disc]).map(f => f.nome + ': ' + (typeof enviadas5[f.disc] === 'number' ? 'nível ' + enviadas5[f.disc] : enviadas5[f.disc])).join(' · ');
+  $('resumo').textContent = (a ? a.nome + ', ' : '') + sessao.turma + ' · ' + discsDoAluno().filter(f => enviadas5[f.disc]).map(f => f.nome + ': ' + (typeof enviadas5[f.disc] === 'number' ? T('nivel') + ' ' + enviadas5[f.disc] : enviadas5[f.disc])).join(' · ');
   msg($('m5'), '', '');
-  $('nota3').textContent = 'Se te enganaste, fala com o professor.';
-  $('outra').textContent = 'Preencher para outro aluno';
+  $('nota3').textContent = T('enganaste');
+  $('outra').textContent = T('outro');
   $('passo5').hidden = true; $('passo3').hidden = false; window.scrollTo(0, 0);
 });
+aplicarIdioma(LANG);
 </script>
 </body>
 </html>
