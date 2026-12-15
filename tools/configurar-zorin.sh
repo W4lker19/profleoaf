@@ -29,7 +29,7 @@
 
 set -uo pipefail
 
-VERSAO="2026.12.15-1"
+VERSAO="2026.12.15-2"
 
 # ----------------------------- DEFINIÇÕES ------------------------------------
 # Altera estes valores antes de correr o script, se quiseres.
@@ -37,6 +37,7 @@ VERSAO="2026.12.15-1"
 CONTA_ALUNO="aluno"               # nome da conta dos alunos
 NOME_ALUNO="Aluno"                # nome que aparece no ecrã de entrada
 LOGIN_AUTOMATICO="sim"            # "sim" = ao ligar o portátil entra logo na conta aluno
+ALUNO_SEM_PASSWORD="sim"          # "sim" = a conta aluno não tem palavra-passe (o script não a pede)
 PREFIXO_PC="tic"                  # nome dos computadores: tic-01, tic-02, ...
 DIAS_TRANSFERENCIAS=7             # apaga das Transferências do aluno o que tiver mais de 7 dias
 LIMPAR_BROWSERS_AO_FECHAR="sim"   # "sim" = Chrome e Edge apagam sessões e histórico ao fechar
@@ -202,7 +203,9 @@ fi
 
 # Palavra-passe da conta aluno
 PASS_ALUNO=""
-if id "$CONTA_ALUNO" >/dev/null 2>&1; then
+if [[ "$ALUNO_SEM_PASSWORD" == "sim" ]]; then
+  MUDAR_PASS="nao"
+elif id "$CONTA_ALUNO" >/dev/null 2>&1; then
   read -rp "A conta '$CONTA_ALUNO' já existe. Mudar a palavra-passe? (s/N): " R </dev/tty
   [[ "$R" =~ ^[sS]$ ]] && MUDAR_PASS="sim" || MUDAR_PASS="nao"
 else
@@ -223,7 +226,7 @@ echo "Vai ser feito:"
 echo " - Computador: $NOME_PC"
 echo " - Instalar Chrome, Edge, Scratch (TurboWarp), GIMP e Gravador de Som"
 echo " - Remover programas que não fazem falta (LibreOffice, Firefox, jogos, ...)"
-echo " - Conta '$CONTA_ALUNO' sem permissões de administrador$([[ $LOGIN_AUTOMATICO == sim ]] && echo ', com entrada automática')"
+echo " - Conta '$CONTA_ALUNO' sem permissões de administrador$([[ $ALUNO_SEM_PASSWORD == sim ]] && echo ' e sem palavra-passe')$([[ $LOGIN_AUTOMATICO == sim ]] && echo ', com entrada automática')"
 echo "Pode demorar entre 15 e 40 minutos. Não desligue o portátil."
 read -rp "Continuar? (S/n): " R </dev/tty
 [[ "$R" =~ ^[nN]$ ]] && { echo "Cancelado. Nada foi alterado."; exit 0; }
@@ -384,7 +387,13 @@ else
   useradd -m -s /bin/bash -c "$NOME_ALUNO" "$CONTA_ALUNO"
   ok "Conta '$CONTA_ALUNO' criada"
 fi
-if [[ -n "$PASS_ALUNO" ]]; then
+if [[ "$ALUNO_SEM_PASSWORD" == "sim" ]]; then
+  # Sem palavra-passe: entra só com Enter (no ecrã de entrada e ao desbloquear)
+  passwd -d "$CONTA_ALUNO" >>"$LOG" 2>&1 && ok "Conta '$CONTA_ALUNO' sem palavra-passe"
+  # O ecrã não bloqueia sozinho na conta aluno
+  sudo -u "$CONTA_ALUNO" dbus-run-session gsettings set org.gnome.desktop.screensaver lock-enabled false >/dev/null 2>&1 || true
+  sudo -u "$CONTA_ALUNO" dbus-run-session gsettings set org.gnome.desktop.screensaver ubuntu-lock-on-suspend false >/dev/null 2>&1 || true
+elif [[ -n "$PASS_ALUNO" ]]; then
   echo "$CONTA_ALUNO:$PASS_ALUNO" | chpasswd && ok "Palavra-passe da conta '$CONTA_ALUNO' definida"
 fi
 
