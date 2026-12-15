@@ -97,7 +97,7 @@ ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
 
   <section class="card" data-ferramenta="zorin">
     <h2>Configurar Zorin OS — portáteis com Linux</h2>
-    <p class="muted">Para usar depois de instalar o <b>Zorin OS 18 Core</b>. Deixa o portátil com a conta de administrador da instalação e uma conta <b>aluno</b> sem permissões de administrador, com entrada automática. Instala o Chrome, o Edge, o Scratch (TurboWarp, funciona sem internet), o GIMP e o Gravador de Som; cria atalhos para o Microsoft 365 e o MakeCode e prepara o micro:bit. Remove o que não faz falta (LibreOffice, Firefox, jogos…). Os browsers não guardam palavras-passe e apagam as sessões ao fechar. Liga as atualizações automáticas.</p>
+    <p class="muted">Para usar depois de instalar o <b>Zorin OS 18 Core</b>. Deixa o portátil com a conta de administrador da instalação e uma conta <b>aluno</b> sem palavra-passe e sem permissões de administrador, com entrada automática. Instala o Chrome, o Scratch (TurboWarp, funciona sem internet), o GIMP e o Gravador de Som; cria atalhos para o Microsoft 365 e o MakeCode e prepara o micro:bit. Remove o que não faz falta (LibreOffice, Firefox, jogos…). O Chrome não guarda palavras-passe e apaga as sessões ao fechar. Liga as atualizações automáticas.</p>
     <div class="row">
       <a class="btn" href="configurar-zorin.sh" download="configurar-zorin.sh">Descarregar Configurar Zorin OS</a>
     </div>
@@ -106,7 +106,7 @@ ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
       <li>Na instalação do Zorin OS, crie a conta <b>Administrador</b> (fica a ser a de administrador). Ligue o portátil à internet e à corrente.</li>
       <li>Entre na conta Administrador e abra o <b>Terminal</b>.</li>
       <li>Escreva (ou cole) e carregue em Enter:<br><code>wget -O configurar-zorin.sh https://profleoaf.pt/tools/configurar-zorin.sh &amp;&amp; sudo bash configurar-zorin.sh</code></li>
-      <li>Escreva a palavra-passe do Administrador, o número do portátil e a palavra-passe da conta aluno. Demora entre 15 e 40 minutos.</li>
+      <li>Escreva a palavra-passe do Administrador e o número do portátil. Demora entre 15 e 40 minutos.</li>
       <li>No fim, reinicie. O registo fica em <b>/var/log/configurar-zorin.log</b>.</li>
     </ol>
   </section>

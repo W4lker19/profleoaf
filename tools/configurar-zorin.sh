@@ -15,7 +15,7 @@
 #
 #  O que faz:
 #   1. Atualiza o sistema
-#   2. Instala Chrome, Edge, Scratch (TurboWarp), GIMP e Gravador de Som
+#   2. Instala Chrome, Scratch (TurboWarp), GIMP e Gravador de Som
 #   3. Remove os programas que não fazem falta (só fica o básico)
 #   4. Cria atalhos para o Microsoft 365 e o MakeCode (micro:bit)
 #   5. Cria a conta "aluno", sem permissões de administrador
@@ -29,7 +29,7 @@
 
 set -uo pipefail
 
-VERSAO="2026.12.15-2"
+VERSAO="2026.12.15-3"
 
 # ----------------------------- DEFINIÇÕES ------------------------------------
 # Altera estes valores antes de correr o script, se quiseres.
@@ -40,7 +40,7 @@ LOGIN_AUTOMATICO="sim"            # "sim" = ao ligar o portátil entra logo na c
 ALUNO_SEM_PASSWORD="sim"          # "sim" = a conta aluno não tem palavra-passe (o script não a pede)
 PREFIXO_PC="tic"                  # nome dos computadores: tic-01, tic-02, ...
 DIAS_TRANSFERENCIAS=7             # apaga das Transferências do aluno o que tiver mais de 7 dias
-LIMPAR_BROWSERS_AO_FECHAR="sim"   # "sim" = Chrome e Edge apagam sessões e histórico ao fechar
+LIMPAR_BROWSERS_AO_FECHAR="sim"   # "sim" = o Chrome apaga sessões e histórico ao fechar
                                   # (o aluno seguinte não fica com a conta do anterior aberta)
 
 # Aplicações do Flathub (Scratch offline e GIMP 3)
@@ -58,7 +58,7 @@ PACOTES=(
 
 # Peças sem as quais o ambiente de trabalho deixa de funcionar: se uma remoção
 # as fosse levar, a remoção é cancelada
-ESSENCIAIS='^(gnome-shell|gdm3|lightdm|nautilus|gnome-software|network-manager|xorg|xserver-xorg|xserver-xorg-core|zorin-appearance|zorin-os-default-settings|gnome-shell-extension-zorin-.*|gnome-terminal|gnome-session|gnome-control-center|xfce4-session|xfce4-panel|sudo|apt|dpkg|systemd|linux-image-generic.*|google-chrome-stable|microsoft-edge-stable|flatpak)$'
+ESSENCIAIS='^(gnome-shell|gdm3|lightdm|nautilus|gnome-software|network-manager|xorg|xserver-xorg|xserver-xorg-core|zorin-appearance|zorin-os-default-settings|gnome-shell-extension-zorin-.*|gnome-terminal|gnome-session|gnome-control-center|xfce4-session|xfce4-panel|sudo|apt|dpkg|systemd|linux-image-generic.*|google-chrome-stable|flatpak)$'
 
 # Atalhos web (abrem como aplicação no Chrome): "id|Nome|Endereço|Ícones possíveis"
 # O Chrome dá às janelas destes atalhos o nome do endereço (www.office.com, ...),
@@ -81,7 +81,7 @@ REMOVER=(
 # (.zip), Definições e a loja de aplicações (Software).
 
 # Barra de tarefas (por esta ordem)
-FAVORITOS="['google-chrome.desktop', 'microsoft-edge.desktop', 'escola-microsoft365.desktop', 'escola-makecode.desktop', 'org.turbowarp.TurboWarp.desktop', 'org.gimp.GIMP.desktop', 'org.gnome.Nautilus.desktop']"
+FAVORITOS="['google-chrome.desktop', 'escola-microsoft365.desktop', 'escola-makecode.desktop', 'org.turbowarp.TurboWarp.desktop', 'org.gimp.GIMP.desktop', 'org.gnome.Nautilus.desktop']"
 
 LOG="/var/log/configurar-zorin.log"
 
@@ -224,7 +224,7 @@ fi
 echo
 echo "Vai ser feito:"
 echo " - Computador: $NOME_PC"
-echo " - Instalar Chrome, Edge, Scratch (TurboWarp), GIMP e Gravador de Som"
+echo " - Instalar Chrome, Scratch (TurboWarp), GIMP e Gravador de Som"
 echo " - Remover programas que não fazem falta (LibreOffice, Firefox, jogos, ...)"
 echo " - Conta '$CONTA_ALUNO' sem permissões de administrador$([[ $ALUNO_SEM_PASSWORD == sim ]] && echo ' e sem palavra-passe')$([[ $LOGIN_AUTOMATICO == sim ]] && echo ', com entrada automática')"
 echo "Pode demorar entre 15 e 40 minutos. Não desligue o portátil."
@@ -261,34 +261,13 @@ else
   rm -f "$TMP"
 fi
 
-# Microsoft Edge (repositório oficial da Microsoft)
+# O Edge não é usado no Zorin: se existir (de uma versão anterior deste script), sai,
+# com o repositório da Microsoft
 if instalado microsoft-edge-stable; then
-  ok "Microsoft Edge já estava instalado"
-else
-  install -d -m 0755 /etc/apt/keyrings
-  if curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor --yes -o /etc/apt/keyrings/microsoft-edge.gpg 2>>"$LOG"; then
-    echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/microsoft-edge.gpg] https://packages.microsoft.com/repos/edge stable main" \
-      >/etc/apt/sources.list.d/microsoft-edge.list
-    apt_q update
-    if apt_q install microsoft-edge-stable; then ok "Microsoft Edge"
-    else aviso "Microsoft Edge não foi instalado (ver $LOG)"; fi
-  else
-    aviso "Não foi possível obter a chave da Microsoft; Edge não instalado"
-  fi
+  apt_q purge microsoft-edge-stable && ok "Removido: Microsoft Edge"
 fi
-
-# O instalador do Edge pode acrescentar o seu próprio repositório: se ficar repetido,
-# o "apt update" dá erro e as atualizações param. Fica só o do Edge.
-if [[ -f /etc/apt/sources.list.d/microsoft-edge.list ]] &&
-   grep -rlq 'packages.microsoft.com/repos/edge' /etc/apt/sources.list.d --exclude=microsoft-edge.list 2>/dev/null; then
-  rm -f /etc/apt/sources.list.d/microsoft-edge.list /etc/apt/keyrings/microsoft-edge.gpg
-fi
-SAIDA_UPDATE=$(DEBIAN_FRONTEND=noninteractive apt-get -o DPkg::Lock::Timeout=300 update 2>&1)
-echo "$SAIDA_UPDATE" >>"$LOG"
-if grep -qi 'conflicting values' <<<"$SAIDA_UPDATE"; then
-  rm -f /etc/apt/sources.list.d/microsoft-edge.list /etc/apt/keyrings/microsoft-edge.gpg
-  apt_q update
-fi
+rm -f /etc/apt/sources.list.d/microsoft-edge*.list /etc/apt/keyrings/microsoft-edge.gpg /etc/apt/apt.conf.d/51escola-origens
+rm -rf /etc/opt/edge
 
 # Scratch (TurboWarp) e GIMP pelo Flathub, para todas as contas
 flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo >>"$LOG" 2>&1
@@ -428,7 +407,7 @@ done
 echo "yes" >"$CASA/.config/gnome-initial-setup-done"
 
 # Com entrada automática não há palavra-passe para abrir o "porta-chaves", e o
-# Chrome/Edge pediam-na sempre ao abrir. O porta-chaves do aluno fica sem palavra-passe
+# Chrome pedia-a sempre ao abrir. O porta-chaves do aluno fica sem palavra-passe
 # (os browsers não guardam palavras-passe; ver o passo 6).
 install -d -m 700 -o "$CONTA_ALUNO" -g "$CONTA_ALUNO" "$CASA/.local" "$CASA/.local/share" "$CASA/.local/share/keyrings"
 if [[ ! -f "$CASA/.local/share/keyrings/Default_keyring.keyring" ]]; then
@@ -494,18 +473,14 @@ if [[ "$LIMPAR_BROWSERS_AO_FECHAR" == "sim" ]]; then
   LIMPAR_CHROME=',
   "ClearBrowsingDataOnExitList": ["browsing_history", "download_history", "cookies_and_other_site_data",
     "cached_images_and_files", "password_signin", "autofill", "site_settings", "hosted_app_data"]'
-  LIMPAR_EDGE=',
-  "ClearBrowsingDataOnExit": true'
 else
-  LIMPAR_CHROME=""; LIMPAR_EDGE=""
+  LIMPAR_CHROME=""
 fi
-install -d -m 755 /etc/opt/chrome/policies/managed /etc/opt/edge/policies/managed
+install -d -m 755 /etc/opt/chrome/policies/managed
 printf '{\n%s,\n  "MetricsReportingEnabled": false,\n  "PromotionalTabsEnabled": false%s\n}\n' "$COMUM" "$LIMPAR_CHROME" \
   >/etc/opt/chrome/policies/managed/escola.json
-printf '{\n%s,\n  "HideFirstRunExperience": true%s\n}\n' "$COMUM" "$LIMPAR_EDGE" \
-  >/etc/opt/edge/policies/managed/escola.json
-chmod 644 /etc/opt/chrome/policies/managed/escola.json /etc/opt/edge/policies/managed/escola.json
-ok "Chrome predefinido; browsers sem palavras-passe guardadas$([[ $LIMPAR_BROWSERS_AO_FECHAR == sim ]] && echo ' e limpos ao fechar')"
+chmod 644 /etc/opt/chrome/policies/managed/escola.json
+ok "Chrome predefinido, sem palavras-passe guardadas$([[ $LIMPAR_BROWSERS_AO_FECHAR == sim ]] && echo ' e limpos ao fechar')"
 
 # Barra de tarefas e menos animações (mais rápido em 4 GB de RAM), para todas as contas
 install -d /etc/dconf/profile /etc/dconf/db/local.d
@@ -527,7 +502,7 @@ sources=[('xkb', 'pt')]
 [org/gnome/desktop/search-providers]
 disable-external=true
 EOF
-dconf update >>"$LOG" 2>&1 && ok "Barra de tarefas: Chrome, Edge, Microsoft 365, MakeCode, Scratch, GIMP, Ficheiros"
+dconf update >>"$LOG" 2>&1 && ok "Barra de tarefas: Chrome, Microsoft 365, MakeCode, Scratch, GIMP, Ficheiros"
 # A conta aluno pode já ter a barra antiga guardada: repõe para usar a da escola
 sudo -u "$CONTA_ALUNO" dbus-run-session dconf reset /org/gnome/shell/favorite-apps >/dev/null 2>&1 || true
 
@@ -550,11 +525,10 @@ APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 APT::Periodic::AutocleanInterval "7";
 EOF
-# Chrome e Edge também se atualizam sozinhos (por omissão só o Ubuntu/Zorin)
-cat >/etc/apt/apt.conf.d/51escola-origens <<'EOF'
+# O Chrome também se atualiza sozinho (por omissão só o Ubuntu/Zorin)
+cat >/etc/apt/apt.conf.d/51escola-origens-chrome <<'EOF'
 Unattended-Upgrade::Origins-Pattern {
         "origin=Google LLC";
-        "site=packages.microsoft.com";
 };
 EOF
 # Scratch e GIMP (Flathub): atualizam-se uma vez por semana
