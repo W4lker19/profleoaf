@@ -1,1 +1,2 @@
 tools/*.cmd -text
+tools/*.sh text eol=lf

@@ -19,5 +19,11 @@ window.FERRAMENTAS = /*FERRAMENTAS-INICIO*/[
     "titulo": "Otimizar portátil",
     "descricao": "Limpeza e otimização do Windows e instalação das aplicações das aulas.",
     "estado": "visivel"
+  },
+  {
+    "id": "zorin",
+    "titulo": "Configurar Zorin OS",
+    "descricao": "Prepara os portáteis com Zorin OS: contas, aplicações das aulas e atualizações.",
+    "estado": "visivel"
   }
 ]/*FERRAMENTAS-FIM*/;
