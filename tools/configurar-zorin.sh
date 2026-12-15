@@ -29,7 +29,7 @@
 
 set -uo pipefail
 
-VERSAO="2026.12.15-3"
+VERSAO="2026.12.15-4"
 
 # ----------------------------- DEFINIÇÕES ------------------------------------
 # Altera estes valores antes de correr o script, se quiseres.
@@ -70,11 +70,11 @@ ATALHOS=(
 
 # Programas a remover (só fica o básico). Os que não existirem são ignorados.
 REMOVER=(
-  'libreoffice*' firefox 'firefox-locale-*' thunderbird evolution
+  'libreoffice*' firefox 'firefox-locale-*' 'brave-browser*' 'brave-origin*' thunderbird evolution
   rhythmbox totem-plugins-extra shotwell cheese snapshot brasero pitivi
   gnome-mahjongg gnome-mines gnome-sudoku aisleriot quadrapassel gnome-chess
   gnome-maps gnome-weather gnome-contacts gnome-calendar gnome-tour
-  remmina transmission-gtk deja-dup simple-scan zorin-connect
+  remmina transmission-gtk deja-dup simple-scan zorin-connect zorin-os-tour
 )
 # Ficam de propósito: Ficheiros, Editor de Texto, Calculadora, Visualizador de
 # Imagens, Vídeos, Visualizador de PDF, Capturas de Ecrã, Gestor de Arquivos
@@ -99,6 +99,12 @@ remover_seguro() {
   # No autoremove nenhuma peça do Zorin nem extensão do GNOME pode sair
   [[ "$1" == "autoremove" ]] && padrao="$ESSENCIAIS|^zorin-.*|^gnome-shell-extension-.*"
   levaria=$(DEBIAN_FRONTEND=noninteractive apt-get -s "$@" 2>/dev/null | awk '/^(Remv|Purg) / {print $2}' | grep -E "$padrao")
+  # As peças do próprio programa a remover (ex.: as extensões do zorin-connect) podem sair
+  local pedido
+  for pedido in "${@:2}"; do
+    [[ "$pedido" == -* ]] && continue
+    levaria=$(grep -vF -- "$pedido" <<<"$levaria")
+  done
   if [[ -n "$levaria" ]]; then
     aviso "Remoção cancelada: levaria peças essenciais ($(echo "$levaria" | tr '\n' ' '))"
     echo "    Comando cancelado: apt-get $*" >>"$LOG"
@@ -299,11 +305,12 @@ for meta in $(dpkg-query -W -f='${Package}\n' 'zorin-os-*' 'ubuntu-desktop*' 2>/
   [[ -n "${deps// /}" ]] && apt-mark manual $deps >>"$LOG" 2>&1
 done
 
-# O Firefox só sai se o Chrome ficou instalado (o portátil nunca fica sem browser)
+# O Firefox e o Brave (browser do Zorin) só saem se o Chrome ficou instalado
+# (o portátil nunca fica sem browser)
 TEM_CHROME="nao"; instalado google-chrome-stable && TEM_CHROME="sim"
 A_REMOVER=()
 for padrao in "${REMOVER[@]}"; do
-  if [[ "$padrao" == firefox* && "$TEM_CHROME" != "sim" ]]; then continue; fi
+  if [[ "$padrao" == firefox* || "$padrao" == brave* ]] && [[ "$TEM_CHROME" != "sim" ]]; then continue; fi
   for p in $(dpkg-query -W -f='${Package}\n' "$padrao" 2>/dev/null); do
     instalado "$p" && A_REMOVER+=("$p")
   done
@@ -322,7 +329,14 @@ if [[ ${#A_REMOVER[@]} -gt 0 ]]; then
 else
   ok "Nada a remover"
 fi
-[[ "$TEM_CHROME" != "sim" ]] && aviso "O Firefox fica, porque o Chrome não foi instalado"
+[[ "$TEM_CHROME" != "sim" ]] && aviso "O Firefox e o Brave ficam, porque o Chrome não foi instalado"
+# Brave em formato Flatpak (se existir)
+if [[ "$TEM_CHROME" == "sim" ]]; then
+  for fp in com.brave.Browser org.mozilla.firefox; do
+    flatpak info --system "$fp" >/dev/null 2>&1 &&
+      flatpak uninstall --system -y --noninteractive "$fp" >>"$LOG" 2>&1 && ok "Removido: $fp"
+  done
+fi
 # Firefox em formato snap (se existir)
 if [[ "$TEM_CHROME" == "sim" ]] && command -v snap >/dev/null 2>&1 && snap list firefox >/dev/null 2>&1; then
   snap remove --purge firefox >>"$LOG" 2>&1 && ok "Removido: firefox (snap)"
