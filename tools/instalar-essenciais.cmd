@@ -23,7 +23,7 @@ exit /b
 #  Origem: Chrome e Office diretamente da Google e da Microsoft (com verificação da
 #  assinatura digital); Adobe Reader, 7-Zip e VLC pelo winget, que confirma os ficheiros.
 # =============================================================================
-$VersaoScript = '2026.12.22-3'
+$VersaoScript = '2026.12.22-4'
 
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'   # sem a barra de progresso a descarga é muito mais rápida
@@ -266,12 +266,18 @@ function Instalar-ComWinget([string]$id) {
     try { Add-AppxPackage -Path 'https://cdn.winget.microsoft.com/cache/source.msix' -ErrorAction Stop } catch {}
     & $w source update --name winget 2>&1 | Out-Null
   }
-  Write-Host '    A descarregar e instalar...'
-  & $w install --id $id --exact --source winget --silent --accept-package-agreements --accept-source-agreements | Out-Host
+  Write-Host '    A descarregar e instalar (pode demorar uns minutos)...'
+  # A saída fica guardada: a animação do winget enchia a janela de linhas
+  $saida = & $w install --id $id --exact --source winget --silent --accept-package-agreements --accept-source-agreements 2>&1 | ForEach-Object { "$_" }
   $c = $LASTEXITCODE
   # -1978334967 = instalado, falta reiniciar; os outros dois = já instalado
   if ($c -eq -1978334967) { $script:Reiniciar = $true }
-  elseif ($c -notin 0, -1978335189, -1978335135) { throw "código $c" }
+  elseif ($c -notin 0, -1978335189, -1978335135) {
+    # Só se falhar: mostra as últimas mensagens, sem a animação nem as barras de progresso
+    $saida | ForEach-Object { ($_ -split "`r")[-1].Trim() } | Where-Object { $_ -match '\w{3,}' -and $_ -notmatch '\d\s*[KMG]B\s*/|^[^\w]*\d+\s*%$' } |
+      Select-Object -Last 4 | ForEach-Object { Write-Host "      $_" -ForegroundColor DarkGray }
+    throw "código $c"
+  }
 }
 
 # ---------- controladores (drivers) ----------
