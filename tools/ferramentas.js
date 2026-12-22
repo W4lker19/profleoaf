@@ -25,5 +25,11 @@ window.FERRAMENTAS = /*FERRAMENTAS-INICIO*/[
     "titulo": "Configurar Zorin OS",
     "descricao": "Prepara os portáteis com Zorin OS: contas, aplicações das aulas e atualizações.",
     "estado": "visivel"
+  },
+  {
+    "id": "saude",
+    "titulo": "Saúde do PC",
+    "descricao": "Diagnóstico do hardware e do Windows, só de leitura, com relatório.",
+    "estado": "visivel"
   }
 ]/*FERRAMENTAS-FIM*/;

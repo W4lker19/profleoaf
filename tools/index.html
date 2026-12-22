@@ -111,6 +111,21 @@ ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
     </ol>
   </section>
 
+  <section class="card" data-ferramenta="saude">
+    <h2>Saúde do PC — diagnóstico do hardware e do Windows</h2>
+    <p class="muted">Verifica o disco, a bateria, a memória, os controladores, os erros e ecrãs azuis dos últimos 30 dias, as atualizações, os ficheiros do Windows, a segurança e a rede. Indica também se o PC <b>suporta o Windows 11</b> e, se não, o que falta. <b>Só lê informação</b>: não repara, não apaga e não envia nada. No fim abre um relatório com o que está bem, os avisos e as falhas.</p>
+    <div class="row">
+      <a class="btn" href="saude-pc.cmd" download="Saude do PC.cmd">Descarregar Saúde do PC</a>
+    </div>
+    <p class="muted" id="versao-saude">Versão: a verificar…</p>
+    <ol>
+      <li>Abra <b>Saude do PC.cmd</b> nas Transferências (se o Edge avisar, escolha <b>Manter</b>).</li>
+      <li>Em "O Windows protegeu o seu PC", carregue em <b>Mais informações</b> e <b>Executar mesmo assim</b>; depois aceite o pedido de administrador.</li>
+      <li>Carregue em <b>Enter</b> para a análise rápida, ou escreva <b>C</b> e Enter para a completa, que demora bastante mais.</li>
+      <li>O relatório abre no fim e fica em <b>C:\ProgramData\SaudePC</b>. Inclui o nome e o número de série do PC. Fica também copiado um resumo sem esses dados, pronto a colar com <b>Ctrl+V</b>.</li>
+    </ol>
+  </section>
+
   <p class="card muted" id="nenhuma" hidden>Não há ferramentas disponíveis neste momento.</p>
 </div>
 
@@ -137,6 +152,20 @@ ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
     .then(r => r.ok ? r.text() : Promise.reject())
     .then(txt => {
       const m = txt.match(/^VERSAO="([^"]+)"/m);
+      el.textContent = m ? 'Versão: ' + m[1] : 'Versão: desconhecida';
+    })
+    .catch(() => { el.textContent = 'Versão: não foi possível verificar'; });
+})();
+</script>
+<script>
+// Versão do Saúde do PC: lida do próprio ficheiro (sem cache)
+(function () {
+  const el = document.getElementById('versao-saude');
+  if (!el) return;
+  fetch('saude-pc.cmd?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.text() : Promise.reject())
+    .then(txt => {
+      const m = txt.match(/\$VersaoScript\s*=\s*'([^']+)'/);
       el.textContent = m ? 'Versão: ' + m[1] : 'Versão: desconhecida';
     })
     .catch(() => { el.textContent = 'Versão: não foi possível verificar'; });
