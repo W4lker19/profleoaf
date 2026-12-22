@@ -126,6 +126,21 @@ ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
     </ol>
   </section>
 
+  <section class="card" data-ferramenta="essenciais">
+    <h2>Instalar essenciais — programas para um PC novo</h2>
+    <p class="muted">Instala o <b>Google Chrome</b>, o <b>Microsoft 365 (Office)</b> em português, o <b>Adobe Acrobat Reader</b>, o <b>7-Zip</b> (abre .zip e .rar) e o <b>VLC</b>, a partir das fontes oficiais; remove a aplicação <b>OneDrive</b> e instala os <b>controladores</b> em falta (touchpad, som, Wi-Fi…) pelo Windows Update, exceto BIOS e firmware. Só faz o que faltar e <b>não apaga ficheiros</b>: se houver ficheiros numa pasta OneDrive, avisa e não o remove.</p>
+    <div class="row">
+      <a class="btn" href="instalar-essenciais.cmd" download="Instalar essenciais.cmd">Descarregar Instalar essenciais</a>
+    </div>
+    <p class="muted" id="versao-essenciais">Versão: a verificar…</p>
+    <ol>
+      <li>Ligue o PC à internet e à corrente. Abra <b>Instalar essenciais.cmd</b> nas Transferências (se o Edge avisar, escolha <b>Manter</b>).</li>
+      <li>Em "O Windows protegeu o seu PC", carregue em <b>Mais informações</b> e <b>Executar mesmo assim</b>; depois aceite o pedido de administrador.</li>
+      <li>Carregue em <b>Enter</b> para fazer tudo, ou escreva só os números que quer. O Office descarrega cerca de 3 GB e é o que demora mais.</li>
+      <li>No fim, abra o Word e inicie sessão com uma conta que tenha licença do Office. Se for pedido, reinicie o PC. O registo fica em <b>C:\ProgramData\InstalarEssenciais</b>.</li>
+    </ol>
+  </section>
+
   <p class="card muted" id="nenhuma" hidden>Não há ferramentas disponíveis neste momento.</p>
 </div>
 
@@ -163,6 +178,20 @@ ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
   const el = document.getElementById('versao-saude');
   if (!el) return;
   fetch('saude-pc.cmd?t=' + Date.now(), { cache: 'no-store' })
+    .then(r => r.ok ? r.text() : Promise.reject())
+    .then(txt => {
+      const m = txt.match(/\$VersaoScript\s*=\s*'([^']+)'/);
+      el.textContent = m ? 'Versão: ' + m[1] : 'Versão: desconhecida';
+    })
+    .catch(() => { el.textContent = 'Versão: não foi possível verificar'; });
+})();
+</script>
+<script>
+// Versão do Instalar essenciais: lida do próprio ficheiro (sem cache)
+(function () {
+  const el = document.getElementById('versao-essenciais');
+  if (!el) return;
+  fetch('instalar-essenciais.cmd?t=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? r.text() : Promise.reject())
     .then(txt => {
       const m = txt.match(/\$VersaoScript\s*=\s*'([^']+)'/);

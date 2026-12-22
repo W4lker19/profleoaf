@@ -31,5 +31,11 @@ window.FERRAMENTAS = /*FERRAMENTAS-INICIO*/[
     "titulo": "Saúde do PC",
     "descricao": "Diagnóstico do hardware e do Windows, só de leitura, com relatório.",
     "estado": "visivel"
+  },
+  {
+    "id": "essenciais",
+    "titulo": "Instalar essenciais",
+    "descricao": "Para um PC novo: instala o Chrome, o Office, o Adobe Reader, o 7-Zip, o VLC e os controladores, e remove o OneDrive.",
+    "estado": "visivel"
   }
 ]/*FERRAMENTAS-FIM*/;
