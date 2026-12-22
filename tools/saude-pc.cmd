@@ -20,7 +20,7 @@ exit /b
 #  Escreve apenas o relatorio HTML em C:\ProgramData\SaudePC.
 #  Texto sem acentos de proposito (evita problemas de codificacao).
 # =============================================================================
-$VersaoScript = '2026.12.22-4'
+$VersaoScript = '2026.12.22-5'
 $Dias = 30     # periodo dos registos de eventos a analisar
 
 Write-Host ''
@@ -82,8 +82,35 @@ Test-Item2 'Sistema' 'Equipamento' {
     $cs = Get-CimInstance Win32_ComputerSystem
     $bios = Get-CimInstance Win32_BIOS
     Add-Resultado 'Sistema' 'Equipamento' 'INFO' ('{0} {1} | N/S {2}' -f $cs.Manufacturer, $cs.Model, $bios.SerialNumber)
-    $data = if ($bios.ReleaseDate) { $bios.ReleaseDate.ToString('yyyy-MM-dd') } else { 'data desconhecida' }
-    Add-Resultado 'Sistema' 'BIOS' 'INFO' ('{0} ({1})' -f $bios.SMBIOSBIOSVersion, $data)
+}
+
+# BIOS: idade e atualizacoes de firmware oferecidas pelo Windows Update (qualquer marca). So informa.
+Test-Item2 'Sistema' 'BIOS' {
+    $bios = Get-CimInstance Win32_BIOS
+    $marca = "$((Get-CimInstance Win32_ComputerSystem).Manufacturer)"
+    $txt = "versao $($bios.SMBIOSBIOSVersion)"
+    $anos = $null
+    if ($bios.ReleaseDate) {
+        $anos = ((Get-Date) - $bios.ReleaseDate).TotalDays / 365.25
+        $txt += ', de {0:yyyy-MM-dd} (cerca de {1:N0} anos)' -f $bios.ReleaseDate, $anos
+    }
+    $fw = $null
+    try {
+        $b = (New-Object -ComObject Microsoft.Update.Session).CreateUpdateSearcher()
+        $b.ServerSelection = 2
+        $fw = @($b.Search("IsInstalled=0 and IsHidden=0 and Type='Driver'").Updates | Where-Object { "$($_.DriverClass)" -eq 'Firmware' -or $_.Title -match 'firmware|\bBIOS\b' } | ForEach-Object { $_.Title })
+    } catch { $fw = $null }
+    $onde = if ($marca -match '^(HP|Hewlett)') { 'support.hp.com ou HP Support Assistant' } else { "site do fabricante ($marca)" }
+    $como = "Ve a versao mais recente em $onde e atualiza sempre com o carregador ligado, sem interromper"
+    if ($null -ne $fw -and $fw.Count -gt 0) {
+        Add-Resultado 'Sistema' 'BIOS' 'AVISO' "$txt. Firmware disponivel no Windows Update: $($fw -join '; '). $como"
+    } elseif ($null -ne $anos -and $anos -ge 3) {
+        $wu = if ($null -eq $fw) { 'Nao foi possivel consultar o Windows Update' } else { 'O Windows Update nao oferece uma mais recente, mas o fabricante pode ter' }
+        Add-Resultado 'Sistema' 'BIOS' 'AVISO' "$txt. BIOS antiga. $wu. $como"
+    } else {
+        $wu = if ($null -eq $fw) { ' (Windows Update nao consultado)' } else { '; nada mais recente no Windows Update' }
+        Add-Resultado 'Sistema' 'BIOS' $(if ($null -eq $anos) { 'INFO' } else { 'OK' }) ($txt + $wu)
+    }
 }
 
 # Relogio: compara com a hora da Internet e procura acertos grandes no registo.
@@ -347,6 +374,20 @@ Test-Item2 'Seguranca' 'TPM' {
     $t = Get-Tpm
     if ($t.TpmPresent -and $t.TpmReady) { Add-Resultado 'Seguranca' 'TPM' 'OK' 'Presente e pronto' }
     else { Add-Resultado 'Seguranca' 'TPM' 'AVISO' "Presente: $($t.TpmPresent), pronto: $($t.TpmReady)" }
+}
+
+Test-Item2 'Seguranca' 'Virtualizacao' {
+    # Com um hipervisor ativo o processador deixa de indicar o estado, mas isso prova que esta ligada
+    $c = @(Get-CimInstance Win32_Processor)[0]
+    if ((Get-CimInstance Win32_ComputerSystem).HypervisorPresent -or $c.VirtualizationFirmwareEnabled) { Add-Resultado 'Seguranca' 'Virtualizacao' 'OK' 'Ligada na BIOS' }
+    elseif ($c.VMMonitorModeExtensions) { Add-Resultado 'Seguranca' 'Virtualizacao' 'AVISO' 'Desligada na BIOS (Virtualization Technology). Sem ela a Integridade da memoria nao pode ser ligada' }
+    else { Add-Resultado 'Seguranca' 'Virtualizacao' 'INFO' 'O processador nao indica suporte' }
+}
+
+Test-Item2 'Seguranca' 'Integridade da memoria' {
+    $g = Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard -ClassName Win32_DeviceGuard
+    if (2 -in @($g.SecurityServicesRunning)) { Add-Resultado 'Seguranca' 'Integridade da memoria' 'OK' 'Ativa' }
+    else { Add-Resultado 'Seguranca' 'Integridade da memoria' 'INFO' 'Desligada (opcional). Liga-se em Seguranca do Windows > Seguranca do dispositivo > Isolamento do nucleo' }
 }
 
 Test-Item2 'Seguranca' 'BitLocker' {
