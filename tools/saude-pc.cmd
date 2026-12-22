@@ -20,7 +20,7 @@ exit /b
 #  Escreve apenas o relatorio HTML em C:\ProgramData\SaudePC.
 #  Texto sem acentos de proposito (evita problemas de codificacao).
 # =============================================================================
-$VersaoScript = '2026.12.22-3'
+$VersaoScript = '2026.12.22-4'
 $Dias = 30     # periodo dos registos de eventos a analisar
 
 Write-Host ''
@@ -86,6 +86,43 @@ Test-Item2 'Sistema' 'Equipamento' {
     Add-Resultado 'Sistema' 'BIOS' 'INFO' ('{0} ({1})' -f $bios.SMBIOSBIOSVersion, $data)
 }
 
+# Relogio: compara com a hora da Internet e procura acertos grandes no registo.
+# Motivo 1 = acertado por um programa ou servico (ex.: Internet). O motivo 2 (acordar da suspensao) e normal.
+$script:AcertoRelogio = $null
+Test-Item2 'Sistema' 'Relogio' {
+    $desvio = $null
+    try {
+        $antes = [datetime]::UtcNow
+        $resp = Invoke-WebRequest 'http://www.msftconnecttest.com/connecttest.txt' -UseBasicParsing -TimeoutSec 10
+        $hora = [datetimeoffset]::Parse("$(@($resp.Headers['Date'])[0])", [Globalization.CultureInfo]::InvariantCulture).UtcDateTime
+        $desvio = ($antes - $hora).TotalMinutes
+    } catch { }
+    $acertos = @(foreach ($ev in @(Get-Eventos @{ LogName = 'System'; ProviderName = 'Microsoft-Windows-Kernel-General'; Id = 1 })) {
+        $c = @{}
+        foreach ($d in @(([xml]$ev.ToXml()).Event.EventData.Data)) { $c[$d.Name] = $d.'#text' }
+        if ("$($c.Reason)" -ne '1' -or -not $c.NewTime -or -not $c.OldTime) { continue }
+        $novo = [datetimeoffset]::Parse($c.NewTime, [Globalization.CultureInfo]::InvariantCulture)
+        $velho = [datetimeoffset]::Parse($c.OldTime, [Globalization.CultureInfo]::InvariantCulture)
+        if ([math]::Abs(($novo - $velho).TotalMinutes) -ge 10) { [pscustomobject]@{ Novo = $novo.LocalDateTime; Dif = $novo - $velho } }
+    }) | Where-Object { $_.Novo -ge $desde } | Sort-Object Novo -Descending
+    $acertos = @($acertos)
+    $conselho = 'Se voltar a acontecer depois de desligar o PC, suspeita da pilha da BIOS'
+    if ($null -ne $desvio -and [math]::Abs($desvio) -ge 5) {
+        Add-Resultado 'Sistema' 'Relogio' 'AVISO' ('Errado agora, cerca de {0:N0} minutos {1}. Acerta-o em Definicoes > Hora e idioma. {2}' -f [math]::Abs($desvio), $(if ($desvio -gt 0) { 'adiantado' } else { 'atrasado' }), $conselho)
+    } elseif ($acertos.Count -gt 0) {
+        $a = $acertos[0]; $t = $a.Dif.Duration()
+        $quanto = if ($t.TotalDays -ge 1) { '{0:N0} dia(s)' -f $t.TotalDays } elseif ($t.TotalHours -ge 1) { '{0:N0} hora(s)' -f $t.TotalHours } else { '{0:N0} minutos' -f $t.TotalMinutes }
+        Add-Resultado 'Sistema' 'Relogio' 'AVISO' ('Estava {0} cerca de {1} e foi acertado em {2:yyyy-MM-dd HH:mm} ({3} acerto(s) grande(s) em {4} dias). {5}' -f $(if ($a.Dif.Ticks -gt 0) { 'atrasado' } else { 'adiantado' }), $quanto, $a.Novo, $acertos.Count, $Dias, $conselho)
+    } elseif ($null -eq $desvio) { Add-Resultado 'Sistema' 'Relogio' 'N/D' 'Sem acertos grandes no registo, mas nao foi possivel comparar com a hora da Internet' }
+    else { Add-Resultado 'Sistema' 'Relogio' 'OK' 'Certo com a hora da Internet e sem acertos grandes recentes' }
+    if ($acertos.Count -gt 0) {
+        $script:AcertoRelogio = $acertos[0]
+        # Eventos gravados com a data atrasada ficariam fora do periodo analisado
+        $maior = @($acertos | Where-Object { $_.Dif.Ticks -gt 0 } | Sort-Object Dif -Descending)
+        if ($maior.Count -gt 0) { $script:desde = $desde - $maior[0].Dif }
+    }
+}
+
 Test-Item2 'Sistema' 'Windows' {
     $os = Get-CimInstance Win32_OperatingSystem
     $build = [int]$os.BuildNumber
@@ -94,7 +131,7 @@ Test-Item2 'Sistema' 'Windows' {
         Add-Resultado 'Sistema' 'Windows' 'AVISO' ($txt + '. O suporte normal do Windows 10 terminou em 2025-10-14; confirma se ha ESU ou passa para o Windows 11.')
     } else { Add-Resultado 'Sistema' 'Windows' 'OK' $txt }
     $up = (Get-Date) - $os.LastBootUpTime
-    Add-Resultado 'Sistema' 'Tempo ligado' 'INFO' ('{0} dias e {1} horas' -f [int][math]::Floor($up.TotalDays), $up.Hours)
+    Add-Resultado 'Sistema' 'Tempo ligado' 'INFO' (('{0} dias e {1} horas' -f [int][math]::Floor($up.TotalDays), $up.Hours) + $(if ($script:AcertoRelogio -and $script:AcertoRelogio.Novo -ge $os.LastBootUpTime) { ' (valor errado: o relogio foi acertado depois de ligar)' }))
 }
 
 Test-Item2 'Sistema' 'Ativacao' {
@@ -149,8 +186,10 @@ Test-Item2 'Hardware' 'Discos' {
 }
 
 Test-Item2 'Hardware' 'Previsao de falha SMART' {
-    $s = @(Get-CimInstance -Namespace root\wmi -ClassName MSStorageDriver_FailurePredictStatus)
-    if ($s.Count -eq 0) { Add-Resultado 'Hardware' 'Previsao de falha SMART' 'N/D' 'Nao suportado por este disco (normal em alguns NVMe/eMMC)' }
+    $s = @()
+    try { $s = @(Get-CimInstance -Namespace root\wmi -ClassName MSStorageDriver_FailurePredictStatus) }
+    catch { if ("$($_.Exception.NativeErrorCode)" -ne 'NotSupported' -and $_.Exception.Message -notmatch 'not supported') { throw } }
+    if ($s.Count -eq 0) { Add-Resultado 'Hardware' 'Previsao de falha SMART' 'INFO' 'Este disco nao suporta esta consulta (normal em SSD NVMe). Guia-te pelo estado e pelo desgaste do disco' }
     elseif (@($s | Where-Object { $_.PredictFailure }).Count -gt 0) { Add-Resultado 'Hardware' 'Previsao de falha SMART' 'FALHA' 'O disco preve falha: copia os dados e substitui-o' }
     else { Add-Resultado 'Hardware' 'Previsao de falha SMART' 'OK' 'Sem previsao de falha' }
 }
